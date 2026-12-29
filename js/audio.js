@@ -15,7 +15,7 @@ export function unlock() { try { if (navigator.audioSession) navigator.audioSess
 for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); }, true); // phones and tablets pause sound after a call or an app switch
 document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
 export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); if (!v) speechSynthesis?.cancel?.(); };
-export const setMood = m => { mode = m; };
+export const setMood = m => { mode = m; }; export const mood = () => mode, song = () => band?.song;
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 function tone(n, t, len, { type = 'sine', v = .2, a = .005, to, out = master, harm = 0 } = {}) {
   if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(hz(n), t); if (to) o.frequency.exponentialRampToValueAtTime(hz(to), t + len);

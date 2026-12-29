@@ -4,7 +4,7 @@ import { PAL as P, ITEMS, flower, cone, dome, gable, rainbowC, stride, boat as b
 import { land } from './town.js';
 import { PLACES } from './world.js';
 import { state, save } from './store.js';
-import { play, say } from './audio.js';
+import { play, say, setMood, mood } from './audio.js';
 import { thumb, itemThumb, sparkle, giveHearts, word } from './ui.js';
 const PI = Math.PI, SOIL = '#b98a66', SAND = '#f6dfae', SAND2 = '#ecc98f', WATER = '#8fdcf5', LEAF = '#e2f2dc', GREEN = '#84d08a', KEYC = ['#ff8fa8', '#ffb27a', '#ffe07a', '#a4e6a0', '#8fe0d8', '#8fc4ff', '#b9a8ff', '#ff9fd8'], BLOOM = [P.rose, P.yellow, P.lav, '#ffffff', P.peach, P.pink];
 const sandY = (x, z) => { const d = land(x, z), b = 1.9 + 6 * smooth(45, 51, z); return d <= 0 ? -.42 : lerp(-.42, -.1, smooth(0, b, d)) + .1 * smooth(b - .15, b + .3, d); };
@@ -122,9 +122,11 @@ export class Places {
     // rainbow keys that sing when she steps on them
     this.seq = 0; this.keys = KEYC.map((c, i) => { const m = new THREE.Mesh(rbox(.92, .12, 2.4, .05), new THREE.MeshStandardMaterial({ color: c, roughness: .3, emissive: c, emissiveIntensity: 0 })); m.position.set(kx - 3.43 + i * .98, .09, kz); m.receiveShadow = true; T.scene.add(m); this.ent(m, [.95, .5, 2.4], .1, () => this.note(i)); return { m, v: 0 }; });
     this.ticks.push((dt, me) => { const p = me.o.position, i = Math.abs(p.z - kz) < 1.2 && !T.hold ? Math.floor((p.x - kx + 3.92) / .98) : -1, on = i >= 0 && i < 8 ? i : -1; if (on !== this.onKey) { this.onKey = on; if (on >= 0) this.note(on); } for (const q of this.keys) { q.v = Math.max(0, q.v - dt * 2.5); q.m.position.y = .09 - .05 * q.v; q.m.material.emissiveIntensity = Math.max(q.v * .7, (T.n || 0) * .3); } });
-    // bandstand: she dances and the keys play her a tune
-    const g = this.put(gazebo(), gx, gz), tune = [0, 0, 4, 4, 5, 5, 4, -1, 3, 3, 2, 2, 1, 1, 0, -1, 4, 4, 3, 3, 2, 2, 1, -1, 0, 2, 4, 7, 4, 2, 0, -1]; this.solid(gx, gz, 4, 4); T.pool(T.scene, 3.4, gx, gz + .5);
-    const dance = { reach: 4.4, at: () => [gx, gz + 2.9], act: () => [thumb('p-dance', gazebo, { ry: -.3, rx: .12 }), 'dance'], start: q => { q.o.position.set(gx, .3, gz + .2); q.p.act = 'cheer'; q.p.actT = undefined; q.p.expr = 'joy'; this.beat = -1; word('dance'); }, tick: (dt, q, e, t) => { q.o.position.y = .3; q.o.rotation.y += dt * 2.6; const b = Math.floor(t / .3); if (b !== this.beat) { this.beat = b; const n = tune[b % tune.length]; if (n >= 0) { play('k' + n); this.fx({ x: gx + rnd(-1.4, 1.4), y: 0, z: gz }, rnd(1.6, 3), 2, ['star', 'heart', 'flower'], 120); } if (b === 31) this.heart('dance', 120, g.position); } } };
+    // bandstand: she dances and the band plays her a dance tune
+    const g = this.put(gazebo(), gx, gz); this.solid(gx, gz, 4, 4); T.pool(T.scene, 3.4, gx, gz + .5);
+    const dance = { reach: 4.4, at: () => [gx, gz + 2.9], act: () => [thumb('p-dance', gazebo, { ry: -.3, rx: .12 }), 'dance'], start: q => { q.o.position.set(gx, .3, gz + 1.85); q.o.rotation.y = 0; q.p.act = 'cheer'; q.p.actT = undefined; q.p.expr = 'joy'; this.beat = -1; this.paid = 0; word('dance'); setMood('dance'); }, // the band plays a dance tune for as long as she dances
+      tick: (dt, q, e, t) => { const B = 60 / 122, u = t / B, b = Math.floor(u), bar = Math.floor(b / 4), mv = bar % 4, pet = T.mine; if (mood() !== 'dance') setMood('dance'); q.o.position.set(gx + (mv === 1 ? Math.sin(u * PI / 2) * .55 : 0), .3 + Math.abs(Math.sin(u * PI)) * (mv === 3 ? .34 : .16), gz + 1.85); if (mv === 0 || mv === 2) q.o.rotation.y += dt * (mv ? -5.2 : 5.2); else q.o.rotation.y += (Math.sin(u * PI / 2) * .5 - q.o.rotation.y) * Math.min(1, dt * 8); q.p.act = ['cheer', 'wave', 'cheer', 'whee'][mv]; q.p.expr = 'joy'; if (pet && !pet.held && Math.hypot(pet.o.position.x - gx, pet.o.position.z - gz) < 6) pet.joy = Math.max(pet.joy || 0, .3);
+        if (b !== this.beat) { this.beat = b; this.fx({ x: gx + rnd(-1.6, 1.6), y: 0, z: gz + rnd(-.5, .8) }, rnd(1.4, 3.2), b % 4 ? 2 : 5, ['star', 'heart', 'flower'], b % 4 ? 110 : 170); if (b % 8 === 4) for (const f of Object.values(T.people)) if (!f.me && !f.ask && Math.hypot(f.o.position.x - gx, f.o.position.z - gz) < 9) f.p.cheer(1.2); if (b >= 16 && !this.paid) { this.paid = 1; this.heart('dance', 120, g.position); } } }, stop: () => { if (mood() === 'dance') setMood(state.night ? 'night' : 'day'); } };
     this.ent(g, [4.6, 4.6, 4.4], 2.3, () => { bounce(g, .04); play('spark'); }, dance);
     // duck pond
     const A = 3.1, B = 2.5, pond = this.put(pondModel(A, B), px, pz); for (let j = -3; j < 3; j++) for (let i = -4; i < 4; i++) if (((i + .5) / A) ** 2 + ((j + .5) / B) ** 2 < 1.05) this.solid(Math.floor(px) + i + .5, Math.floor(pz) + j + .5);

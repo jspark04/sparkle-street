@@ -67,8 +67,13 @@ const SONGS = {
     Z: ['F | C/E | Dm7 | Bb | F | Dm7 | C7 | F', 'F4/2 A4/2 C5/2 | E5/4 C5/2 | D5/6 | D5/2 C5/2 Bb4/2 | A4/4 C5/2 | A4/4 F4/2 | Bb4/2 G4/2 E4/2 | F4/6'],
     B: ['Bb | F/A | Gm7 | F | Bb | Am7 | Gm7 | C7sus', 'F5/4 D5/2 | C5/4 A4/2 | Bb4/2 D5/2 G5/2 | F5/6 | D5/2 F5/2 Bb5/2 | A5/4 E5/2 | D5/4 Bb4/2 | C5/6'],
     I: ['F | Bb | F | Bb', ''], form: ['I . c', 'A box bcp', 'Z box bcp', 'B flute bcp', 'Z box bcp', 'I . cp', 'B box bcp', 'Z flute bcp'] },
+  disco: { bpm: 122, bar: 8, swing: 0, comp: 'dance',
+    A: ['C | G | Am7 | F | C | G | F | G7', 'E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 D5 B4 -/2 | C5 C5 E5/2 C5 A4 C5 E5 | F5/3 E5 D5/2 C5/2 | E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 B5/2 A5 G5 | A5/2 G5 F5 E5/2 D5/2 | D5/2 E5/2 F5/2 G5/2'],
+    Z: ['C | G | Am7 | F | C | G | F G7 | C', 'E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 D5 B4 -/2 | C5 C5 E5/2 C5 A4 C5 E5 | F5/3 E5 D5/2 C5/2 | E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 B5/2 A5 G5 | A5/2 F5/2 G5/2 B5/2 | C6/6 -/2'],
+    B: ['F | G | Em7 | Am7 | F | G | C | C', 'A5/2 A5 A5 G5/2 F5/2 | G5/2 G5 G5 F5/2 D5/2 | E5/2 G5/2 B5/2 G5/2 | A5/3 G5 E5/2 -/2 | A5/2 A5 A5 G5/2 F5/2 | G5/2 B5/2 D6/2 B5/2 | C6/3 G5 E5/2 G5/2 | C6/4 -/4'],
+    form: ['A marimba bcsd', 'Z marimba bcsdr', 'B flute bcpsdr', 'Z marimba bcpsdrh', 'B keys bcpsdrf', 'A flute bcsdr', 'Z box bcpsdrh'] },
 };
-export const LIST = { day: ['stroll', 'carousel'], shop: ['boutique'], art: ['studio'], night: ['lullaby'] };
+export const LIST = { day: ['stroll', 'carousel'], shop: ['boutique'], art: ['studio'], night: ['lullaby'], dance: ['disco'] };
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pc = s => PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), midi = s => pc(s) + 12 * (+s.at(-1) + 1);
 const Q = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 6: [0, 4, 7, 9], '7sus': [0, 5, 7, 10] };
 const chord = s => { const [, r, q, b] = s.match(/^([A-G][#b]?)([^/]*)(?:\/(.+))?$/); return { pcs: Q[q].map(i => (pc(r) + i + 12) % 12), root: ((b ? pc(b) : pc(r)) + 12) % 12, fifth: (pc(r) + 7) % 12 }; };
@@ -85,18 +90,20 @@ export function arrange(name) { // a tune becomes a list of [time, instrument, n
       const L = S.bar, ch = names.map(chord), half = L / names.length, cAt = x => ch[Math.min(ch.length - 1, Math.floor(x / half))];
       const vs = ch.map(c => last = voicing(c, S.comp === 'flow' || S.comp === 'rock' ? 53 : 58, 4, last)), v = x => vs[Math.min(vs.length - 1, Math.floor(x / half))], ring = (x, l) => Math.min(l, (Math.floor(x / half) + 1) * half - x); // let go when the chord changes
       const low = p => { let n = 36 + p; if (n < 38) n += 12; return n > 47 ? n - 12 : n; };
-      if (has('b')) { if (L === 6) add(0, 'bass', low(ch[0].root), 4, .8); else if (S.comp === 'flow') ch.forEach((c, i) => add(i * half, 'bass', low(c.root), half * .95, .62)); else { add(0, 'bass', low(ch[0].root), 2.6, .9); if (S.comp === 'bounce') add(3, 'bass', low(ch[0].root), .8, .5); const c = ch.at(-1); add(4, 'bass', low(ch.length > 1 ? c.root : c.fifth), 2.4, .74); if (bi % 4 === 3 && ch.length === 1) add(7, 'bass', low(c.fifth), .8, .5); } }
+      if (has('b')) { if (L === 6) add(0, 'bass', low(ch[0].root), 4, .8); else if (S.comp === 'dance') for (let x = 0; x < 8; x++) add(x, 'bass', low(cAt(x).root) + (x % 2 ? 12 : 0), .8, x % 2 ? .5 : .86, .4); else if (S.comp === 'flow') ch.forEach((c, i) => add(i * half, 'bass', low(c.root), half * .95, .62)); else { add(0, 'bass', low(ch[0].root), 2.6, .9); if (S.comp === 'bounce') add(3, 'bass', low(ch[0].root), .8, .5); const c = ch.at(-1); add(4, 'bass', low(ch.length > 1 ? c.root : c.fifth), 2.4, .74); if (bi % 4 === 3 && ch.length === 1) add(7, 'bass', low(c.fifth), .8, .5); } }
       if (has('c')) {
         if (S.comp === 'pick') [0, 2, 1, 3, 2, 1, 3, 2].forEach((k, x) => add(x, 'uke', v(x)[k], ring(x, 3), x === 0 ? .8 : x % 2 ? .46 : .6)); 
         if (S.comp === 'waltz') for (const x of [2, 4]) v(x).forEach((n, i) => out.push([at(x) + i * .014, 'uke', n, E * ring(x, 1.7), (x === 2 ? .52 : .42) * rand(.9, 1.05)]));
         if (S.comp === 'bounce') for (const [x, l, g] of bi % 2 ? [[1, 1, .4], [3, 1.6, .5], [6, 1, .42]] : [[0, 1.4, .5], [3, 1.6, .5], [6, 1, .4]]) { v(x).slice(1).forEach(n => add(x, 'keys', n, l, g * .8, .5)); v(x).forEach((n, i) => out.push([at(x) + i * .009, 'uke', n, E * l, g * .5])); }
+        if (S.comp === 'dance') for (const x of [1, 3, 5, 7]) { v(x).forEach((n, i) => out.push([at(x) + i * .006, 'keys', n, E * .7, .44 * rand(.92, 1.05)])); if (x % 4 === 3) v(x).slice(1).forEach(n => add(x, 'uke', n + 12, .8, .3, .5)); }
         if (S.comp === 'flow') [0, 1, 2, 3, 2, 1, 2, 1].forEach((k, x) => add(x, 'keys', v(x)[k], ring(x, 4), x === 0 ? .56 : .36));
         if (S.comp === 'rock') [0, 1, 2, 3, 2, 1].forEach((k, x) => x % 2 === 0 || k === 3 ? add(x, 'keys', v(x)[k], ring(x, 4), x === 0 ? .5 : .32) : 0);
       }
       if (has('p')) ch.forEach((c, i) => { lastPad = voicing(c, 55, 3, lastPad); lastPad.forEach(n => out.push([T + i * half * E, 'pad', n, half * E, .8])); });
       if (has('s')) for (let x = 0; x < L; x++) if (L === 8 || x % 2 === 0 && x) add(x, 'shaker', 0, 1, x % 4 === 2 ? .9 : x % 2 ? .38 : .55);
       if (has('k')) for (const x of L === 8 ? [0, 4] : [0]) add(x, 'kick', 0, 1, x ? .5 : .7, .4);
-      if (has('r')) for (const x of bi % 2 ? [2, 5] : [0, 3, 6]) add(x, 'rim', 0, 1, .7);
+      if (has('d')) for (const x of [0, 2, 4, 6]) add(x, 'kick', 0, 1, x % 4 ? .62 : .8, .3);
+      if (has('r')) for (const x of S.comp === 'dance' ? [2, 6] : bi % 2 ? [2, 5] : [0, 3, 6]) add(x, 'rim', 0, 1, .7);
       let x = 0, tail = 0; const m = ms[bi] || []; if (m.length) {
         for (const tk of m) { const [p, l] = tk.split('/'), len = +(l || 1); if (p !== '-') { const n = midi(p), up = lead === 'box' ? 12 : 0, g = (x === 0 ? .92 : x % 4 === 0 ? .84 : .74) * (n > 77 ? .9 : 1); add(x, lead, n + up, lead === 'flute' ? len * .94 : len, g);
           if (has('h') && len > 1) { let h = n - 3; while (!cAt(x).pcs.includes(h % 12)) h--; add(x, lead === 'marimba' ? 'flute' : lead === 'box' ? 'keys' : 'marimba', h, len * .9, g * .5); } tail = x + (len >= 4 ? 3 : len); } x += len; }
@@ -129,7 +136,7 @@ export function makePlayer(ac, out) {
   let stage, mood, cur, i = 0, t0 = 0; const band = makeBand(ac, out), turn = {}, place = {};
   const begin = (from = 0) => { const l = LIST[mood], name = l[(turn[mood] ||= 0) % l.length], s = arrange(name); cur = { ...s, name }; i = s.notes.findIndex(n => n[0] >= from); if (i < 0) i = 0, from = 0; t0 = ac.currentTime + .15 - from; };
   return {
-    set(m) { if (m === mood) return; const now = ac.currentTime; if (stage) { const old = stage; old.fade(0, now, 1.1); setTimeout(() => old.close(), 2600); const S = SONGS[cur.name], b = S.bar * 30 / S.bpm * 4, p = now - t0; place[mood] = p > cur.length - 6 ? 0 : Math.floor(p / b) * b; } mood = m; stage = band(); stage.fade(0, now, 0); stage.fade(1, now + .01, .9); begin(place[m] || 0); },
+    set(m) { if (m === mood) return; const now = ac.currentTime; if (stage) { const old = stage; old.fade(0, now, 1.1); setTimeout(() => old.close(), 2600); const S = SONGS[cur.name], b = S.bar * 30 / S.bpm * 4, p = now - t0; place[mood] = p > cur.length - 6 ? 0 : Math.floor(p / b) * b; } mood = m; stage = band(); stage.fade(0, now, 0); stage.fade(1, now + .01, .9); begin(m === 'dance' ? 0 : place[m] || 0); },
     tick() { if (!cur) return; const now = ac.currentTime; if (now - t0 > cur.length) { turn[mood]++; place[mood] = 0; begin(); }
       while (i < cur.notes.length && cur.notes[i][0] + t0 < now + .5) { const [t, ...r] = cur.notes[i++]; if (t + t0 > now - .05) stage.note(Math.max(now, t + t0), ...r); } },
     hold(d) { t0 += d; }, // the screen was off: carry on where we stopped

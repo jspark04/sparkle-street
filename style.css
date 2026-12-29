@@ -106,3 +106,6 @@ i[data-i]{display:block;width:100%;height:100%}i svg{display:block;width:100%;he
 .fly{position:fixed;left:0;top:0;width:calc(var(--s)*1.25);height:calc(var(--s)*1.25);object-fit:contain;pointer-events:none;z-index:60;filter:drop-shadow(0 4px 6px rgba(150,80,140,.35))}
 .card em{position:absolute;right:-5%;top:-5%;min-width:1.9em;height:1.9em;padding:0 .35em;border-radius:99px;background:#ff6fa3;color:#fff;font-style:normal;font-size:clamp(15px,3.4vmin,26px);line-height:1.9em;text-align:center;border:3px solid #fff;box-shadow:0 3px 0 #e0508a;box-sizing:content-box}
 @media (max-width:480px){#bBag{position:absolute;left:calc(var(--s)*.06);top:calc(100% + var(--g))}}
+#upd{width:calc(var(--s)*.95);height:calc(var(--s)*.95);background:rgba(255,255,255,.92)}#upd b{font-size:14px;color:#9a6c8c}
+@media (orientation:landscape){#cards.some:not(.many) .card{width:min(21vw,30vmin,215px)}}
+.rb.me.new{box-shadow:0 0 0 calc(var(--s)*.07) #ff4f8b,0 0 0 calc(var(--s)*.15) rgba(255,79,139,.35);animation:puls 1.5s infinite}
