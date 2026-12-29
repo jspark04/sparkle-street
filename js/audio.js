@@ -11,7 +11,7 @@ export function unlock() {
   }
   if (ac.state !== 'running') ac.resume();
 }
-addEventListener('pointerup', () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); }); // phones and tablets pause sound after a call or an app switch
+for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); }, true); // phones and tablets pause sound after a call or an app switch
 document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
 export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); if (!v) speechSynthesis?.cancel?.(); };
 export const setMood = m => { mode = m; };

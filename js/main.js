@@ -8,6 +8,7 @@ import { state, load, save, putImage, dropImage, uid, img } from './store.js';
 import { Person } from './character.js';
 import { unlock, play, say, setSound, setMood } from './audio.js';
 import { rehearse } from './music.js';
+import './touch.js';
 import { initThumbs, thumb, itemThumb, iconThumb, btn, im, svg, icon, show, wipe, hearts, giveHearts, sparkle, confetti, word, pointAt, sizeFx, stepFx } from './ui.js';
 
 const gl = $('#gl'), bar = p => { $('#bar').style.width = p * 100 + '%'; };
@@ -41,7 +42,7 @@ async function drawDone(res) {
 
 // ---------- town touch: pan, pinch, tap ----------
 const pts = new Map(); let g0 = null, own = null, penT = -1e9; // a pen always wins over a resting palm
-gl.addEventListener('pointerdown', e => { e.preventDefault(); try { gl.setPointerCapture(e.pointerId); } catch { /* synthetic */ } if (mode === 'shop') { const pen = e.pointerType === 'pen'; if (pen) penT = performance.now(); else if (e.pointerType === 'touch' && performance.now() - penT < 1500) return; if (own !== null && !pen) return; if (own !== null) shop.up(); own = e.pointerId; shop.down(e.clientX, e.clientY); return; } if (mode !== 'town' && mode !== 'build') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); start(e); });
+gl.addEventListener('pointerdown', e => { e.preventDefault(); try { gl.setPointerCapture(e.pointerId); } catch { /* synthetic */ } if (e.isPrimary) { pts.clear(); g0 = null; if (own !== null && e.pointerType !== 'mouse') { own = null; if (mode === 'shop') shop.up(); } } if (mode === 'shop') { const pen = e.pointerType === 'pen'; if (pen) penT = performance.now(); else if (e.pointerType === 'touch' && performance.now() - penT < 1500) return; if (own !== null && !pen) return; if (own !== null) shop.up(); own = e.pointerId; shop.down(e.clientX, e.clientY); return; } if (mode !== 'town' && mode !== 'build') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); start(e); });
 function start(e) { const a = [...pts.values()]; g0 = { a: a.map(p => ({ ...p })), w: { ...town.want }, moved: a.length > 1 || (g0?.moved && a.length > 0 && !e), t: performance.now() }; if (a.length === 1) { g0.f = town.floor(a[0].x, a[0].y); if (mode === 'build' && sel) { const h = town.hit(a[0].x, a[0].y, x => x === sel.e); if (h) g0.drag = 1; } } else g0.d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
 gl.addEventListener('pointermove', e => {
   if (e.pointerType === 'pen') penT = performance.now(); if (own !== null) { if (own === e.pointerId && mode === 'shop') for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) shop.move(q.clientX, q.clientY); return; } if (!pts.has(e.pointerId)) return; if (!g0 || mode !== 'town' && mode !== 'build') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const a = [...pts.values()]; if (a.length === 1) { const d = Math.hypot(a[0].x - g0.a[0].x, a[0].y - g0.a[0].y); if (d > 12) g0.moved = true; if (!g0.moved) return; if (g0.drag) { moveSel(a[0].x, a[0].y); return; }
@@ -49,7 +50,7 @@ gl.addEventListener('pointermove', e => {
   else if (g0.d) town.want.d = clamp(g0.w.d * g0.d / Math.max(20, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)), 10, 46);
 });
 const end = e => { if (own === e.pointerId) { own = null; if (mode === 'shop') shop.up(); return; } if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (!g0) return; if (pts.size) { start(); g0.moved = true; return; } if (!g0.moved && e.type === 'pointerup') tap(e.clientX, e.clientY); g0 = null; };
-gl.addEventListener('pointerup', end); gl.addEventListener('pointercancel', end);
+gl.addEventListener('pointerup', end); gl.addEventListener('pointercancel', end); gl.addEventListener('lostpointercapture', end);
 gl.addEventListener('wheel', e => { if (town) town.want.d = clamp(town.want.d * (1 + e.deltaY * .001), 10, 46); }, { passive: true });
 function tap(x, y) {
   if (mode === 'build') { if (sel) { const h = town.hit(x, y, e => e === sel.e); if (!h) moveSel(x, y); return; } const h = town.hit(x, y, e => e.t === 'item'); if (h) pickUp(h); return; } if (mode !== 'town') return; const h = town.hit(x, y); if (h) { h.tap(); return; } const f = town.floor(x, y); if (!f) return;
@@ -81,7 +82,7 @@ function wire() {
   town.onAsk = a => { pointAt(); state.seen.ask = 1; say(a.th.say); a.shop === 'art' ? openDraw('art', { ask: a }) : openShop(a.shop, { who: a.id, ask: a }); };
   shop.onClose = r => { mode = 'busy'; return wipe(async () => { r.dirty?.forEach(id => town.refreshPerson(id)); goTown(); if (r.ask) { town.endAsk(r.who); state.done++; save(); } const [x, z] = SPOT[r.kind]; town.aim(x, z + 3.4, 12); if (r.hearts) town.greet(r.who, r.kind); }).then(() => { if (r.hearts) { const q = town.people[r.who], p = town.screen(q.o.position, 1); giveHearts(r.hearts, p.x, p.y); if (r.ask) say('Thank you! I love it!'); setTimeout(() => { if (mode === 'town') town.want.d = Math.max(town.want.d, 20); }, 3200); } }); };
   shop.onDraw = (who, a) => { shop.keep(); if (shop.dirty) { shop.dirty.forEach(id => town.refreshPerson(id)); } shop.P.free(); shop.who = null; shop.P = null; studio.fromAsk = a; openDraw('cloth', { who }); };
-  studio.onClose = res => { if (mode !== 'draw') return; mode = 'busy'; drawDone(res); };
+  studio.onClose = res => { if (mode !== 'draw') return; mode = 'busy'; drawDone(res).catch(e => { console.error(e); goTown(); }); };
 }
 const askFor = k => { const q = Object.values(town.people).find(q => q.ask?.shop === k); return q ? { who: q.id, ask: q.ask } : { who: 'me' }; };
 
