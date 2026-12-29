@@ -39,6 +39,7 @@ export const sfx = {
   whoosh: t => noise(t, .45, 400, .14, .8, 2600), brush: t => noise(t, .09, rnd(2200, 3400), .022, .7), spray: t => noise(t, .1, 5200, .025, .5),
   place: t => { tone(48, t, .14, { v: .3, to: 40 }); ding('marimba', 72, t + .05, .3, .6); ding('box', 84, t + .12, .4, .5); }, snip: t => { noise(t, .05, 5200, .16, 3); noise(t + .09, .05, 4400, .16, 3); },
   splash: t => { noise(t, .3, 1400, .13, .8, 500); tone(80, t + .05, .1, { v: .08, to: 90 }); },
+  snap: t => { tone(98, t, .025, { type: 'square', v: .07 }); tone(62, t + .045, .07, { type: 'square', v: .09, to: 50 }); tone(110, t + .16, .25, { type: 'sine', v: .05 }); },
   whee: t => { tone(74, t, .2, { type: 'triangle', v: .1, to: 88 }); tone(88, t + .18, .38, { type: 'triangle', v: .1, to: 78 }); }, munch: t => { for (const d of [0, .15]) noise(t + d, .06, 900, .1, 2, 500); },
   knock: t => { for (const d of [0, .17, .34]) tone(50, t + d, .06, { v: .28, to: 44 }); }, kick: t => { tone(52, t, .1, { v: .26, to: 40 }); noise(t, .03, 1800, .05); },
   dog: t => { for (const d of [0, .2]) tone(57, t + d, .1, { type: 'sawtooth', v: .12, to: 50 }); }, cat: t => { tone(76, t, .18, { type: 'triangle', v: .16, to: 83 }); tone(83, t + .17, .3, { type: 'triangle', v: .15, to: 74 }); },

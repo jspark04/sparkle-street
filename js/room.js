@@ -182,7 +182,7 @@ export class Room {
   }
   drop(ok) {
     const s = this.sel; if (!s) return; const e = s.e, it = e.it; if (ok && !s.ok) return play('no'); e.held = 0; this.sel = null; this.mark.visible = false; $('#rSel').hidden = true;
-    if (ok) { if (s.isNew) { this.r.items.push(it); state.hearts -= s.cost; if (e.d.t === 'bag') state.bag[it.t]--; } this.place(e); bounce(e.o, .12); play('place'); const p = this.screen(e.o.position, e.wall ? 0 : .6); sparkle(p.x, p.y, 14); } else if (s.isNew) this.remove(e); else { Object.assign(it, s.old); this.place(e); }
+    if (ok) { if (s.isNew) { this.r.items.push(it); state.hearts -= s.cost; if (e.d.t === 'bag') state.bag[it.t]--; this.onStick?.('furn'); } this.place(e); bounce(e.o, .12); play('place'); const p = this.screen(e.o.position, e.wall ? 0 : .6); sparkle(p.x, p.y, 14); } else if (s.isNew) this.remove(e); else { Object.assign(it, s.old); this.place(e); }
     hearts(); save(); if (this.edit) this.tabs(this.tabI);
   }
   away() { const s = this.sel; if (!s) return; if (s.isNew) { play('tap'); return this.drop(false); } const e = s.e, p = this.screen(e.o.position, .6), c = e.d.c; this.sel = null; this.mark.visible = false; $('#rSel').hidden = true; this.r.items = this.r.items.filter(i => i !== e.it); if (e.d.t === 'bag') state.bag[e.it.t] = (state.bag[e.it.t] || 0) + 1; save(); play('pop'); this.ents = this.ents.filter(x => x !== e); tween(.25, t => e.o.scale.setScalar(Math.max(.01, 1 - t))).then(() => { this.free(e); if (c) giveHearts(c, p.x, p.y); setTimeout(() => this.on && this.edit && !this.sel && this.tabs(this.tabI), c ? 1500 : 50); }); }

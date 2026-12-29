@@ -6,6 +6,7 @@ import { state, save } from './store.js';
 
 const p = (d, f = 'none', w = 3.2) => `<path d="${d}" fill="${f}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SVG = {
+  star: '<path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.9z" fill="#ffc93f" stroke="#ffb020" stroke-width=".8" stroke-linejoin="round"/>',
   bag: '<path d="M7.500 9V7.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#d99a6c" stroke-width="2.200" stroke-linecap="round"/><path d="M4.500 9h15l-1.200 10.200a2 2 0 0 1-2 1.800H7.700a2 2 0 0 1-2-1.800z" fill="#ff9cc4"/><path d="M12 12.600c1.200-1.500 3.400-.400 2.700 1.300-.500 1.200-2.700 2.800-2.700 2.800s-2.200-1.600-2.700-2.800c-.700-1.700 1.500-2.800 2.700-1.300z" fill="#fff"/>',
   map: '<path d="M12 22s7-7.600 7-13A7 7 0 0 0 5 9c0 5.400 7 13 7 13z" fill="#ff8fbd"/><circle cx="12" cy="9" r="2.800" fill="#fff"/>', sync: '<path d="M19.500 8.500A8 8 0 0 0 5 9M4.500 15.500A8 8 0 0 0 19 15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M20.500 3.500v5.500H15M3.500 20.500V15H9" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
   heart: '<path d="M12 21C-3 11 4 2 9.200 4.200 11 5 12 7 12 7s1-2 2.800-2.800C20 2 27 11 12 21z" fill="currentColor"/>',
@@ -80,4 +81,4 @@ export function fitTabs() { // every tab on the screen at once: smaller, or in t
   const T = $('#sTabs'), n = T.children.length, box = T.parentElement; if (!n || !box.clientHeight) return; T.style.removeProperty('--s'); const s = T.firstChild.offsetWidth, gap = parseFloat(getComputedStyle(T).rowGap) || 6, port = matchMedia('(orientation:portrait)').matches, c = getComputedStyle(box), room = (port ? box.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) : box.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) - 18;
   let k = n, t = (room + gap) / n - gap; if (t < Math.min(s, 46)) { k = Math.ceil(n / 2); t = (room + gap) / k - gap; } T.style.setProperty('--s', Math.floor(Math.max(30, Math.min(s, t))) + 'px'); T.style.setProperty('--k', k);
 }
-export function show(id) { for (const l of ['town', 'build', 'shop', 'draw', 'pick', 'room']) $('#' + l).hidden = l !== id; }
+export function show(id) { for (const l of ['town', 'build', 'shop', 'draw', 'pick', 'room', 'book', 'photo']) $('#' + l).hidden = l !== id; }

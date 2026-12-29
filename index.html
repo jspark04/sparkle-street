@@ -15,7 +15,7 @@
 <canvas id="gl"></canvas>
 <div id="vig"></div>
 <div id="town" class="layer" hidden>
-  <div class="tl"><button class="rb me" id="bMe" aria-label="me"></button><div class="pill" id="hearts"><i data-i="heart"></i><b>0</b></div><button class="rb" id="bMap" aria-label="map"><i data-i="map"></i></button><div class="more"><button class="rb" id="bBag" aria-label="bag" hidden><i data-i="bag"></i><b></b></button><button class="rb pic" id="bRide" aria-label="ride"></button></div></div>
+  <div class="tl"><button class="rb me" id="bMe" aria-label="me"></button><div class="pill" id="hearts"><i data-i="heart"></i><b>0</b></div><button class="rb" id="bMap" aria-label="map"><i data-i="map"></i></button><div class="more"><button class="rb" id="bBag" aria-label="bag" hidden><i data-i="bag"></i><b></b></button><button class="rb pic" id="bRide" aria-label="ride"></button><button class="rb pic" id="bCam" aria-label="photo"></button><button class="rb pic" id="bBook" aria-label="sticker book"></button></div></div>
   <div class="tr"><button class="rb" id="bNight" aria-label="day or night"><i data-i="moon"></i></button><button class="rb" id="bSeason" aria-label="season"><i data-i="s0"></i></button><button class="rb" id="bSound" aria-label="sound"><i data-i="sound"></i></button><button class="rb" id="bFull" data-native="1" aria-label="full screen"><i data-i="full"></i></button></div>
   <div class="stick" id="stick" aria-label="walk"><b></b></div>
   <button class="call" id="bCall" aria-label="friend" hidden></button>
@@ -50,6 +50,8 @@
   <div class="tray" id="rTray" hidden><div class="tabs" id="rTabs"></div><div class="row" id="rRow"></div><button class="rb yes" id="rDone" aria-label="done"><i data-i="check"></i></button></div>
   <div id="rPick" hidden><button class="rb" id="rNo" aria-label="back"><i data-i="back"></i></button><div class="cards" id="rKinds"></div></div>
 </div>
+<div id="photo" class="layer" hidden><div id="fFrame"><i></i><i></i><i></i><i></i></div><button class="rb" id="fBack" aria-label="back"><i data-i="back"></i></button><div class="fbar"><button class="rb" id="fPose" aria-label="pose"><i data-i="hand"></i></button><button id="fSnap" aria-label="take photo"><b></b></button><button class="rb" id="fZoom" aria-label="near or far"><i data-i="plus"></i></button></div><div id="fFlash"></div><div id="fShot" hidden><div class="pola"><img id="fImg" alt=""></div><div class="frow"><button class="rb" id="fNo" aria-label="again"><i data-i="trash"></i></button><button class="rb pic" id="fDraw" aria-label="draw on it"></button><button class="rb" id="fOk" aria-label="keep"><i data-i="check"></i></button></div></div></div>
+<div id="book" class="layer" hidden><button class="rb" id="kBack" aria-label="back"><i data-i="back"></i></button><div class="pill" id="kCount"><i data-i="star"></i><b></b></div><div class="kpage"><div id="kGrid"></div></div></div>
 <div id="pick" class="layer" hidden><button class="rb" id="pBack" aria-label="back"><i data-i="back"></i></button><div class="cards" id="cards"></div></div>
 <div id="word" aria-live="polite"></div>
 <div id="hand" hidden></div>

@@ -7,6 +7,8 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 - **Play** – walk up to a thing and she uses it: swings, slides, a seesaw her pet rides too, benches, pools, and more
 - **At home** – walk up to furniture and a button lets her sit, sleep, bathe, ride or play; an easel indoors can be drawn on, and so can the sign by her front door
 - **Ride** – a scooter, a bike and a unicorn get her around town faster; she hops off by herself to use things
+- **Photos** – a camera button frames the town; she picks a pose, takes the picture, can draw on it, and it joins her art to hang at home
+- **Sticker book** – 51 stickers for things to do, make and find, with a spoken hint for each one still to get
 - **Dance** – on the park bandstand the band plays a dance tune while she dances
 - **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations, in town or inside her house, or give them to friends who ask
 - **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each

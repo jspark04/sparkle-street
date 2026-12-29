@@ -21,7 +21,7 @@ const fresh = () => ({
     bea: { n: 'Bea', look: newLook({ skin: S[4], eye: '#8a5a44', hair: { s: 'bun', c: H[0], tip: null }, outfit: { s: 'tutu', c: C[0], p: 'plain', c2: C[6] }, shoe: { s: 'shoe', c: C[0] } }) },
   },
   items: [['house', -16, 7], ['blue', 16, 6], ['tree', -20, 4], ['tree', -13, 12], ['bush', -8, 5], ['rose', -7, 9], ['rose', 7, 9], ['rose', 7, 5], ['lamp', -5, 3.9], ['lamp', 5, 3.9], ['bench', -8, 12], ['tree', 9, 12], ['sun', 17, 12], ['palm', 20, 9], ['palm', 13, 14], ['dog', -9, 7], ['cat', 8, 7], ['mush', -18, 11], ['bush', 20, 3]].map(([t, x, z], i) => ({ id: i + 1, t, x, z })),
-  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0, rooms: null, treats: 0, garden: null, shells: 0, bag: {}, ride: null,
+  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0, rooms: null, treats: 0, garden: null, shells: 0, bag: {}, ride: null, stickers: null,
 });
 export let state = fresh();
 export const img = new Map();   // id -> HTMLImageElement
