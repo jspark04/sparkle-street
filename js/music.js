@@ -20,8 +20,8 @@ const MAKE = {
     const dry = d.slice(); for (const [f, q, g] of [[245, 3, .5], [430, 4, .35], [900, 2, .2]]) { const w = TAU * f / SR, al = Math.sin(w) / (2 * q), a0 = 1 + al, b = al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < d.length; i++) { const x = dry[i], y = b * (x - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] += y * g; } }
     return finish(d);
   },
-  keys(n) { const d = buf(3.4), f = hz(n), T = 2.3 * 2 ** ((60 - n) / 26); for (const dt of [.9996, 1.0005]) for (let k = 1; k < 9; k++) partial(d, f * dt * k * Math.sqrt(1 + .0004 * k * k), k ** -1.75 * (k % 7 ? 1 : .3), T / (1 + (k - 1) * .55), rand(0, .6)); puff(d, .22, .012, 520); return finish(d, .8, .005); },
-  box(n) { const d = buf(2.6), f = hz(n), T = .95 * 2 ** ((76 - n) / 30); partial(d, f, 1, T); partial(d, f * 1.0016, .35, T * 1.2); partial(d, f * 2.003, .16, T * .5); partial(d, f * 4.02, .13, T * .16); partial(d, f * 6.7, .05, T * .07); puff(d, .1, .003, 3800); return finish(d, .8, .001); },
+  keys(n) { const d = buf(3.4), f = hz(n), T = 2.3 * 2 ** ((60 - n) / 26); for (const dt of [.9996, 1.0005]) for (let k = 1; k < 9; k++) partial(d, f * dt * k * Math.sqrt(1 + .0004 * k * k), k ** -1.5 * (k % 7 ? 1 : .3), T / (1 + (k - 1) * .55), rand(0, .6)); puff(d, .22, .012, 520); return finish(d, .8, .005); },
+  box(n) { const d = buf(2.6), f = hz(n), T = .95 * 2 ** ((76 - n) / 30); partial(d, f, 1, T); partial(d, f * 1.0016, .35, T * 1.2); partial(d, f * 2.003, .16, T * .5); partial(d, f * 4.02, .2, T * .18); partial(d, f * 6.7, .09, T * .08); puff(d, .1, .003, 3800); return finish(d, .8, .001); },
   marimba(n) { const d = buf(1.5), f = hz(n), T = .4 * 2 ** ((72 - n) / 22); partial(d, f, 1, T); partial(d, f * 3.94, .2, T * .22); partial(d, f * 9.3, .05, T * .07); puff(d, .3, .008, 700); return finish(d, .8, .0015); },
   bass(n) { const d = buf(1.8), f = hz(n); [1, .7, .36, .16, .06].forEach((a, i) => partial(d, f * (i + 1), a, .75 / (1 + i * .7), i * .5)); puff(d, .16, .01, 600); return finish(d, .8, .006); },
   flute(n) { const d = buf(3), f = hz(n); let ph = 0, nz = 0; for (let i = 0; i < d.length; i++) { const t = i / SR, vib = Math.sin(TAU * 5.1 * t) * Math.min(1, Math.max(0, t - .22) * 2.4); ph += TAU * f * (1 + vib * .0045) / SR; nz += .25 * (Math.random() * 2 - 1 - nz); d[i] = (Math.sin(ph) + .24 * Math.sin(2 * ph + .4) + .09 * Math.sin(3 * ph) + .02 * Math.sin(4 * ph) + nz * (.05 + .3 * Math.exp(-t * 30))) * (1 + vib * .07); } return finish(d, .8, .03, .1); },
@@ -61,19 +61,23 @@ const SONGS = {
     A: ['Fmaj7 | C/E | Dm7 | Cmaj7 | Fmaj7 | Em7 | Dm7 | G7sus', 'A4/4 C5/2 E5/2 | G5/4 E5/2 -/2 | F5/4 D5/2 A4/2 | B4/6 -/2 | A4/4 C5/2 E5/2 | D5/4 B4/2 G4/2 | A4/4 F4/2 A4/2 | G4/6 -/2'],
     B: ['Am7 | Em7 | Fmaj7 | C | Am7 | Em7 | Dm7 | G7sus', 'E5/6 C5/2 | B4/6 -/2 | A4/2 C5/2 E5/2 A5/2 | G5/6 -/2 | E5/4 A5/2 G5/2 | G5/2 E5/2 D5/2 B4/2 | C5/4 A4/2 F4/2 | G4/4 C5/2 D5/2'],
     Z: ['Fmaj7 | C/E | Dm7 | Cmaj7 | Fmaj7 | Em7 | Dm7 G7 | C', 'A4/4 C5/2 E5/2 | G5/4 E5/2 -/2 | F5/4 D5/2 A4/2 | B4/6 -/2 | A4/4 C5/2 E5/2 | D5/4 B4/2 G4/2 | A4/2 F4/2 D5/2 B4/2 | C5/6 -/2'],
-    I: ['Fmaj7 | C | Fmaj7 | C', ''], form: ['I . c', 'A box bcp', 'Z box bcp', 'B flute bcp', 'Z box bcpf', 'I . bcp', 'A flute bcp', 'B box bcpf', 'Z keys bcp'] },
+    I: ['Fmaj7 | C | Fmaj7 | C', ''], form: ['I . c', 'A box bcp', 'Z box bcp', 'B flute bcpf', 'Z box bcp', 'I . bcp', 'A flute bcpf', 'B box bcp', 'Z keys bcpf'] },
   lullaby: { bpm: 84, bar: 6, swing: 0, comp: 'rock',
     A: ['F | C/E | Dm7 | Bb | F | Dm7 | Gm7 | C7', 'F4/2 A4/2 C5/2 | E5/4 C5/2 | D5/6 | D5/2 C5/2 Bb4/2 | A4/4 C5/2 | A4/4 F4/2 | Bb4/4 A4/2 | G4/6'],
     Z: ['F | C/E | Dm7 | Bb | F | Dm7 | C7 | F', 'F4/2 A4/2 C5/2 | E5/4 C5/2 | D5/6 | D5/2 C5/2 Bb4/2 | A4/4 C5/2 | A4/4 F4/2 | Bb4/2 G4/2 E4/2 | F4/6'],
     B: ['Bb | F/A | Gm7 | F | Bb | Am7 | Gm7 | C7sus', 'F5/4 D5/2 | C5/4 A4/2 | Bb4/2 D5/2 G5/2 | F5/6 | D5/2 F5/2 Bb5/2 | A5/4 E5/2 | D5/4 Bb4/2 | C5/6'],
-    I: ['F | Bb | F | Bb', ''], form: ['I . c', 'A box bcp', 'Z box bcp', 'B flute bcp', 'Z box bcp', 'I . cp', 'B box bcp', 'Z flute bcp'] },
+    I: ['F | Bb | F | Bb', ''], form: ['I . c', 'A box bcp', 'Z box bcp', 'B flute bcpf', 'Z box bcp', 'I . cp', 'B box bcp', 'Z flute bcpf'] },
+  sunny: { bpm: 112, bar: 8, swing: .14, comp: 'bounce',
+    A: ['G | Em7 | C | D7 | G | Em7 | Am7 D7 | G', 'D5/2 B4/2 D5/2 G5/2 | E5/3 D5 B4/2 -/2 | C5/2 E5/2 G5/2 E5/2 | D5/4 A4/2 -/2 | D5/2 B4/2 D5/2 G5/2 | B5/3 A5 G5/2 E5/2 | C5/2 E5/2 D5/2 F#5/2 | G5/6 -/2'],
+    B: ['C | G/B | Am7 | D7 | C | Bm7 | Am7 | D7sus', 'E5/2 G5/2 G5/3 E5 | D5/2 G5/2 B4/4 | C5/2 E5/2 A5/3 G5 | F#5/4 D5/2 -/2 | E5/2 G5/2 C6/3 G5 | F#5/2 D5/2 B4/2 D5/2 | E5/2 C5/2 A4/2 C5/2 | D5/6 -/2'],
+    I: ['G | C | G | D7', ''], form: ['I . bcs', 'A marimba bcsr', 'A flute bcskr', 'B marimba bcpskr', 'A marimba bcpskrfh', 'I . bcps', 'B flute bcpskr', 'A box bcpskrf', 'A marimba bcpskrfh'] },
   disco: { bpm: 122, bar: 8, swing: 0, comp: 'dance',
     A: ['C | G | Am7 | F | C | G | F | G7', 'E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 D5 B4 -/2 | C5 C5 E5/2 C5 A4 C5 E5 | F5/3 E5 D5/2 C5/2 | E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 B5/2 A5 G5 | A5/2 G5 F5 E5/2 D5/2 | D5/2 E5/2 F5/2 G5/2'],
     Z: ['C | G | Am7 | F | C | G | F G7 | C', 'E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 D5 B4 -/2 | C5 C5 E5/2 C5 A4 C5 E5 | F5/3 E5 D5/2 C5/2 | E5 E5 G5/2 E5 C5 -/2 | D5 D5 G5/2 B5/2 A5 G5 | A5/2 F5/2 G5/2 B5/2 | C6/6 -/2'],
     B: ['F | G | Em7 | Am7 | F | G | C | C', 'A5/2 A5 A5 G5/2 F5/2 | G5/2 G5 G5 F5/2 D5/2 | E5/2 G5/2 B5/2 G5/2 | A5/3 G5 E5/2 -/2 | A5/2 A5 A5 G5/2 F5/2 | G5/2 B5/2 D6/2 B5/2 | C6/3 G5 E5/2 G5/2 | C6/4 -/4'],
     form: ['A marimba bcsd', 'Z marimba bcsdr', 'B flute bcpsdr', 'Z marimba bcpsdrh', 'B keys bcpsdrf', 'A flute bcsdr', 'Z box bcpsdrh'] },
 };
-export const LIST = { day: ['stroll', 'carousel'], shop: ['boutique'], art: ['studio'], night: ['lullaby'], dance: ['disco'] };
+export const LIST = { day: ['stroll', 'sunny', 'carousel'], shop: ['boutique'], art: ['studio'], night: ['lullaby'], dance: ['disco'] };
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pc = s => PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), midi = s => pc(s) + 12 * (+s.at(-1) + 1);
 const Q = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 6: [0, 4, 7, 9], '7sus': [0, 5, 7, 10] };
 const chord = s => { const [, r, q, b] = s.match(/^([A-G][#b]?)([^/]*)(?:\/(.+))?$/); return { pcs: Q[q].map(i => (pc(r) + i + 12) % 12), root: ((b ? pc(b) : pc(r)) + 12) % 12, fifth: (pc(r) + 7) % 12 }; };

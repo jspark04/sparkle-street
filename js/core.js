@@ -4,6 +4,11 @@ import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from '../vendor/BufferGeometryUtils.js';
 export { THREE };
 
+// older tablets (iPadOS 15) lack these two; without them the game would never finish loading
+for (const P of [globalThis.CanvasRenderingContext2D, globalThis.Path2D]) if (P && !P.prototype.roundRect) P.prototype.roundRect = function (x, y, w, h, r = 0) { if (Array.isArray(r)) r = r[0] || 0; if (typeof r === 'object') r = r.x || 0; if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.max(0, Math.min(r, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+if (!Array.prototype.findLastIndex) Object.defineProperty(Array.prototype, 'findLastIndex', { value(f, me) { for (let i = this.length - 1; i >= 0; i--) if (f.call(me, this[i], i, this)) return i; return -1; }, writable: true, configurable: true });
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { i = Math.trunc(i) || 0; return this[i < 0 ? i + this.length : i]; }, writable: true, configurable: true });
+if (!String.prototype.at) Object.defineProperty(String.prototype, 'at', { value(i) { i = Math.trunc(i) || 0; return this[i < 0 ? i + this.length : i]; }, writable: true, configurable: true });
 export const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -27,7 +32,7 @@ export function tween(dur, fn, e = ease.out) {
 export function runTweens(dt) {
   for (const w of [...tweens]) {
     w.t = Math.min(w.t + dt, w.dur);
-    w.fn(w.e(w.t / w.dur));
+    try { w.fn(w.e(w.t / w.dur)); } catch (e) { console.error(e); w.t = w.dur; }
     if (w.t >= w.dur) { tweens.delete(w); w.res(); }
   }
 }
@@ -110,7 +115,7 @@ const bowGeo = (r, d) => { // two soft loops, a knot and two tails
 };
 export const symGeo = (name, r = 1, d = .25, bev = .12) => memo(`e${name},${r},${d},${bev}`, () => {
   if (name === 'bow') return bowGeo(r * 1.1, d * .75);
-  const s = new P3(); SYM[name](s); const g = extrude(s, d, bev, 10); g.rotateX(Math.PI); g.scale(r, r, r); return g;
+  const s = new P3(); if (name === 'flower') { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; s.absarc(Math.cos(a) * .55, Math.sin(a) * .55, .42, a - 1.506, a + 1.506, false); } s.closePath(); } else SYM[name](s); const g = extrude(s, d, bev, 10); g.rotateX(Math.PI); g.scale(r, r, r); return g;
 });
 export const archShape = (w, h, y0 = 0) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, y0); s.lineTo(r, y0); s.lineTo(r, y0 + h - r); s.absarc(0, y0 + h - r, r, 0, Math.PI, false); s.lineTo(-r, y0); return s; };
 export const arch = (w, h, d, bev = .04) => memo(`a${w},${h},${d},${bev}`, () => extrude(archShape(w, h), d, bev, 14));

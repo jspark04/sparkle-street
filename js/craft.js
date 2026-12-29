@@ -20,7 +20,7 @@ const pic = (s, c) => { const cv = canvas(96), g = cv.getContext('2d'); drawBead
 
 export class Craft {
   constructor() { this.cv = $('#cView'); this.g = this.cv.getContext('2d'); this.col = 0; this.beads = []; $('#cBack').onclick = () => { play('tap'); this.onDone?.(null); }; $('#cUndo').onclick = () => this.undo(); $('#cDone').onclick = () => this.done(); this.cv.addEventListener('pointerdown', e => this.tap(e)); addEventListener('resize', () => this.on && this.fit()); }
-  open() { this.on = true; this.beads = Array(N).fill(null); this.at = 0; this.pop = -1; setMood('art'); this.tray(); this.fit(); this.loop(); setTimeout(() => this.on && say('Make a necklace! Pick a color. Then tap the beads.'), 600); }
+  open() { this.on = true; this.full = 0; this.beads = Array(N).fill(null); this.at = 0; this.pop = -1; setMood('art'); this.tray(); this.fit(); this.loop(); setTimeout(() => this.on && say('Make a necklace! Pick a color. Then tap the beads.'), 600); }
   close() { this.on = false; }
   tray() {
     const B = $('#cBeads'), C = $('#cCols'); B.innerHTML = ''; C.innerHTML = ''; for (const s of SHAPES) B.append(btn('it', im(pic(s, BEADC[this.col])), () => this.add(s), WORD[s]));

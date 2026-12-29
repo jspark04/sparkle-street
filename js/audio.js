@@ -27,28 +27,34 @@ let nb; function noise(t, len, f, v = .1, q = 1, f2) {
   const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + len);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b); b.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + len);
 }
+function mouth(t, len, n, to, { v = .5, f = [800, 1800], q = 4, vib = 0, a = .015, hold = .55 } = {}) {
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(hz(n), t); o.frequency.exponentialRampToValueAtTime(hz(to), t + len);
+  if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = vib; lg.gain.value = hz(n) * .045; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len + .05); }
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + len * hold); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  f.forEach((fq, i) => { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; k.gain.value = i ? .6 : 1; o.connect(b); b.connect(k); k.connect(g); }); g.connect(master); o.start(t); o.stop(t + len + .05);
+}
 const ding = (i, n, t, len, v) => little ? little.note(t, i, n, len, v) : tone(n, t, .25, { v: v * .15 });
 export const sfx = {
   tap: t => ding('marimba', 79, t, .2, .5),
   pop: t => { ding('marimba', 72, t, .2, .6); ding('marimba', 79, t + .06, .2, .6); noise(t, .04, 2400, .04); },
-  boing: t => { tone(55, t, .16, { v: .2, to: 72 }); tone(72, t + .13, .2, { v: .12, to: 60 }); },
+  boing: t => { tone(55, t, .16, { v: .2, to: 72, harm: 1 }); tone(72, t + .13, .2, { v: .12, to: 60 }); },
   spark: t => [84, 86, 88, 91, 96].forEach((n, i) => ding('box', n, t + i * .055, .5, .55 + i * .07)),
   heart: t => { ding('box', 84, t, .3, .7); ding('box', 91, t + .09, .6, .8); },
-  yay: t => { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((n, j) => { const at = t + i * .15 + j * .012, l = i === 3 ? 1.3 : .2; ding('uke', n, at, l, .75); ding('marimba', n + 12, at, l, .5); if (i === 3) ding('box', n + 12, at + .1 + j * .08, 1.2, .8); })); for (let i = 0; i < 22; i++) noise(t + .35 + rnd(.9), .05, rnd(900, 2400), .05, 2); },
+  yay: t => { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((n, j) => { const at = t + i * .15 + j * .012, l = i === 3 ? 1.3 : .2; ding('uke', n, at, l, .62); ding('marimba', n + 12, at, l, .42); if (i === 3) ding('box', n + 12, at + .1 + j * .08, 1.2, .8); })); for (let i = 0; i < 22; i++) noise(t + .35 + rnd(.9), .05, rnd(900, 2400), .05, 2); },
   no: t => { ding('marimba', 67, t, .15, .6); ding('marimba', 62, t + .14, .3, .6); },
-  whoosh: t => noise(t, .45, 400, .14, .8, 2600), brush: t => noise(t, .09, rnd(2200, 3400), .022, .7), spray: t => noise(t, .1, 5200, .025, .5),
-  place: t => { tone(48, t, .14, { v: .3, to: 40 }); ding('marimba', 72, t + .05, .3, .6); ding('box', 84, t + .12, .4, .5); }, snip: t => { noise(t, .05, 5200, .16, 3); noise(t + .09, .05, 4400, .16, 3); },
-  splash: t => { noise(t, .3, 1400, .13, .8, 500); tone(80, t + .05, .1, { v: .08, to: 90 }); },
+  whoosh: t => noise(t, .45, 400, .3, .8, 2600), brush: t => noise(t, .09, rnd(2200, 3400), .022, .7), spray: t => noise(t, .1, 5200, .025, .5),
+  place: t => { tone(48, t, .14, { v: .3, to: 40 }); ding('marimba', 72, t + .05, .3, .6); ding('box', 84, t + .12, .4, .5); }, snip: t => { noise(t, .05, 5200, .3, 3); noise(t + .09, .05, 4400, .3, 3); ding('box', 96, t + .09, .2, .25); },
+  splash: t => { noise(t, .32, 1600, .3, .8, 500); noise(t + .08, .3, 3200, .1, 1.2, 1400); for (const [d, n] of [[.05, 80], [.13, 86], [.2, 91]]) tone(n, t + d, .08, { v: .07, to: n + 7 }); },
   snap: t => { tone(98, t, .025, { type: 'square', v: .07 }); tone(62, t + .045, .07, { type: 'square', v: .09, to: 50 }); tone(110, t + .16, .25, { type: 'sine', v: .05 }); },
-  whee: t => { tone(74, t, .2, { type: 'triangle', v: .1, to: 88 }); tone(88, t + .18, .38, { type: 'triangle', v: .1, to: 78 }); }, munch: t => { for (const d of [0, .15]) noise(t + d, .06, 900, .1, 2, 500); },
-  knock: t => { for (const d of [0, .17, .34]) tone(50, t + d, .06, { v: .28, to: 44 }); }, kick: t => { tone(52, t, .1, { v: .26, to: 40 }); noise(t, .03, 1800, .05); },
-  dog: t => { for (const d of [0, .2]) tone(57, t + d, .1, { type: 'sawtooth', v: .12, to: 50 }); }, cat: t => { tone(76, t, .18, { type: 'triangle', v: .16, to: 83 }); tone(83, t + .17, .3, { type: 'triangle', v: .15, to: 74 }); },
-  bun: t => { for (const d of [0, .1, .2]) tone(88 + d * 20, t + d, .07, { v: .1 }); }, duck: t => { for (const d of [0, .17, .34]) { tone(64, t + d, .1, { type: 'sawtooth', v: .09, to: 59 }); noise(t + d, .08, 1100, .07, 4); } },
-  pig: t => { for (const d of [0, .16]) noise(t + d, .12, 420, .3, 5, 260); }, fox: t => { for (const d of [0, .13]) tone(79, t + d, .1, { type: 'triangle', v: .14, to: 72 }); }, uni: t => { sfx.spark(t); sfx.spark(t + .22); },
+  whee: t => { tone(74, t, .2, { type: 'triangle', v: .1, to: 88 }); tone(88, t + .18, .38, { type: 'triangle', v: .1, to: 78 }); }, munch: t => { for (const d of [0, .16, .32]) { noise(t + d, .07, 1500, .5, 2.5, 700); ding('marimba', 62, t + d, .08, .3); } },
+  knock: t => { for (const d of [0, .17, .34]) { tone(50, t + d, .06, { v: .2, to: 44 }); ding('marimba', 60, t + d, .07, .75); noise(t + d, .02, 1900, .1, 1.5); } }, kick: t => { tone(52, t, .1, { v: .12, to: 40 }); ding('marimba', 67, t, .1, .7); noise(t, .04, 1500, .3, 1.2); },
+  dog: t => { for (const d of [0, .22]) { mouth(t + d, .13, 55, 47, { v: .46, f: [520, 1250], q: 3 }); noise(t + d, .04, 800, .12, 1.5); } }, cat: t => { mouth(t, .2, 74, 81, { v: .3, f: [1000, 2500], q: 5, a: .03, hold: .9 }); mouth(t + .18, .36, 81, 71, { v: .3, f: [750, 1500], q: 5, a: .02 }); },
+  bun: t => { for (const d of [0, .1, .2]) tone(88 + d * 20, t + d, .07, { v: .1 }); }, duck: t => { for (const d of [0, .17, .34]) mouth(t + d, .11, 63, 58, { v: .7, f: [1050, 2500], q: 7 }); },
+  pig: t => { for (const d of [0, .2]) { mouth(t + d, .15, 46, 53, { v: .5, f: [480, 1400], q: 3.5, a: .03 }); noise(t + d, .12, 520, .22, 5, 300); } }, fox: t => { for (const d of [0, .14]) mouth(t + d, .1, 82, 76, { v: .62, f: [1300, 2700], q: 5 }); }, uni: t => { sfx.spark(t); sfx.spark(t + .22); },
 };
 [60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => { sfx['k' + i] = t => { ding('marimba', n + 12, t, .5, .8); ding('box', n + 24, t, .8, .4); }; }); // the singing keys in the park
-sfx.moo = t => { tone(46, t, .55, { type: 'sawtooth', v: .1, to: 41 }); tone(53, t, .55, { type: 'triangle', v: .14, to: 48 }); }; sfx.baa = t => { for (let i = 0; i < 5; i++) tone(66 - i * .4, t + i * .075, .09, { type: 'sawtooth', v: .07 }); };
-sfx.peep = t => { for (const d of [0, .13]) tone(96, t + d, .07, { v: .09, to: 101 }); }; sfx.pour = t => { noise(t, .9, 2600, .05, .7, 1500); for (let i = 0; i < 5; i++) tone(88 + (i * 5) % 9, t + .1 + i * .15, .06, { v: .05, to: 96 }); };
+sfx.moo = t => { mouth(t, .32, 43, 47, { v: .44, f: [300, 850], q: 3, a: .06, hold: .95 }); mouth(t + .3, .6, 47, 42, { v: .44, f: [420, 760], q: 3, a: .03 }); }; sfx.baa = t => mouth(t, .55, 67, 64, { v: .44, f: [850, 1750], q: 4, vib: 9, a: .03 });
+sfx.peep = t => { for (const d of [0, .13]) tone(96, t + d, .07, { v: .14, to: 101 }); }; sfx.pour = t => { noise(t, .9, 2600, .12, .7, 1500); for (let i = 0; i < 5; i++) tone(88 + (i * 5) % 9, t + .1 + i * .15, .06, { v: .09, to: 96 }); };
 export const play = n => { if (ac && on && sfx[n]) sfx[n](ac.currentTime + .005); };
 
 // The band plays a different tune for each place; muting pauses it.

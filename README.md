@@ -14,6 +14,7 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 - **Fashion show** – tap the gold star by the dress shop: a carpet rolls out, friends gather, music plays, and she walks and poses
 - **Time passes** – a long day, a pink sunset, a short night with lamps and stars, then sunrise; a new season every other morning. The moon and flower buttons still let her choose, and sleeping in her bed at night brings the morning
 - **The woods** – west of the fountain a sandy trail winds through a flower meadow, over a wooden bridge across the brook, past a lily lake and into the woods (logs to sit on, mushrooms, stumps). Trees squash down when they would hide her. Hills, a lighthouse, little islands and rocky coves break up the shoreline. The map has a *woods* stop.
+- **Little games in the playground** – the sandbox opens a sand table (press sand shapes with moulds, draw furrows with a finger, pour a river, add shells and flags; what she builds stays in the sandbox), the trampoline has trick buttons (flip, spin, high), and a songbird by the singing keys sings a short tune for her to play back
 - **Dance** – on the park bandstand the band plays a dance tune while she dances
 - **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations, in town or inside her house, or give them to friends who ask
 - **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each
