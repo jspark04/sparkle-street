@@ -2,7 +2,8 @@
 import { rnd } from './core.js';
 import { makePlayer, rehearse } from './music.js';
 const LOUD = 1, HUSH = .35; let ac, master, musicBus, on = true, mode = 'day', band, little, seen = 0;
-export function unlock() {
+export function unlock() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older tablets */ } // sound even when the tablet's side switch is on silent
+ 
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = on ? .8 : 0;
     const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);

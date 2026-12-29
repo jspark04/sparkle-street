@@ -1,5 +1,5 @@
 // The island: ground, sea, weather, townsfolk, building.
-import { THREE, Kit, MAT, canvas, texture, tween, ease, bounce, popIn, wait, rnd, pick, rng, clamp, lerp, smooth, TAU, sym, shade, ball, cyl, cap, $ } from './core.js';
+import { THREE, Kit, MAT, canvas, texture, tween, ease, bounce, popIn, wait, rnd, pick, rng, clamp, lerp, smooth, TAU, sym, shade, ball, cyl, cap, $, dispose } from './core.js';
 import { ITEMS, SHOP, PAL as P, fountain, easel, boat, dock, cloud, giftBalloon } from './models.js';
 import { house, site, lot, pet as petModel } from './home.js';
 import { Person } from './character.js';
@@ -117,7 +117,7 @@ export class Town {
 
   // ---------- contents from the save ----------
   build() {
-    this.setHouse(); LOTS.forEach((l, i) => this.addLot(i)); for (const it of state.items) { const d = ITEMS[it.t]; if (d && !d.pet && !this.fits(d, it.x, it.z)) [it.x, it.z] = this.spot(d, it.x, it.z); this.addItem(it); } this.addPet(); for (const id in state.folk) this.addPerson(id); for (const id of state.pals) this.addPal(id); this.refreshArt(); this.refreshSigns(); this.nextAsk = 2.5; this.nextGift = 22;
+    this.setHouse(); LOTS.forEach((l, i) => this.addLot(i)); for (const it of state.items) { const d = ITEMS[it.t]; if (d && !this.can(d, it.x, it.z)) [it.x, it.z] = this.spot(d, it.x, it.z); this.addItem(it); } this.addPet(); for (const id in state.folk) this.addPerson(id); for (const id of state.pals) this.addPal(id); this.refreshArt(); this.refreshSigns(); this.nextAsk = 2.5; this.nextGift = 22;
   }
   addItem(it, pop) {
     const d = ITEMS[it.t]; if (!d) return; const o = d.pet ? this.clone(it.t) : this.clone(it.t); o.position.set(it.x, 0, it.z); if (d.f % 2 === 0) o.position.x += 0; this.scene.add(o); const e = { t: 'item', it, o, d }; if (it.t === 'lamp') this.pool(o, 2.6);
@@ -126,24 +126,24 @@ export class Town {
     e.tap = () => { if (d.pet) { play(it.t); e.pet.joy = 1.2; } else { bounce(o, .14); play(it.t === 'pond' ? 'splash' : 'pop'); if (it.t === 'tree' || it.t === 'bush') this.shake(o); } word(d.w); }; if (pop) popIn(o); return e;
   }
   snapTo(d, x, z) { const D = d.f > 1 ? d.f - 1 : 1, s = (v, n) => n % 2 ? Math.floor(v) + .5 : Math.round(v); return [s(x, d.f), s(z, D)]; }
-  can(d, x, z) { return d.pet ? land(x, z) > 1.6 : this.fits(d, x, z); }
+  can(d, x, z) { if (!d.pet) return this.fits(d, x, z); const [i, j] = this.cell(x, z); return land(x, z) > 1.6 && i >= 0 && j >= 0 && i < GW && j < GH && this.grid[j * GW + i] !== 1; } // a pet may stand on a road, never inside a house
   spot(d, x, z) { for (let r = 0; r < 40; r++) for (let a = 0; a < Math.max(1, r * 7); a++) { const q = a / Math.max(1, r * 7) * TAU, p = this.snapTo(d, x + Math.cos(q) * r, z + Math.sin(q) * r); if (this.can(d, ...p)) return p; } return this.snapTo(d, x, z); }
   // her house, or the building site where it will stand
   setHouse() {
-    if (this.shops.home) { this.scene.remove(this.shops.home); this.ents = this.ents.filter(e => e.id !== 'home'); this.shops.home.traverse(m => m.geometry && m !== this.signMesh.home && m.geometry.dispose()); delete this.signMesh.home; } const spec = state.house, o = spec ? house(spec) : site(); o.position.set(HOME[0], 0, HOME[1]); this.scene.add(o); this.shops.home = o; this.block(HOME[0], HOME[1], 10, 6, 1);
+    if (this.shops.home) { this.scene.remove(this.shops.home); this.ents = this.ents.filter(e => e.id !== 'home'); const sm = this.signMesh.home; this.shops.home.traverse(m => m.geometry && m !== sm && m.geometry.dispose()); if (sm) { sm.geometry.dispose(); sm.material.dispose(); } delete this.signMesh.home; } const spec = state.house, o = spec ? house(spec) : site(); o.position.set(HOME[0], 0, HOME[1]); this.scene.add(o); this.shops.home = o; this.block(HOME[0], HOME[1], 10, 6, 1);
     if (spec) { const s = o.userData.sign, m = new THREE.Mesh(new THREE.PlaneGeometry(...s.size), new THREE.MeshStandardMaterial({ roughness: .7 })); m.position.set(s.x, s.y, s.z); o.add(m); this.signMesh.home = m; this.refreshSigns(); }
     this.ents.push({ t: 'shop', id: 'home', o, box: [spec ? 7.500 : 10.500, spec ? 6.5 : 4.5, 6], cy: spec ? 3.2 : 2.2, tap: () => { bounce(o, .05); play('boing'); this.onShop?.('home'); } }); return o;
   }
   addLot(i) { if (state.land[i]) return; const l = LOTS[i], o = lot(l.w, l.d, l.c, i); o.position.set(l.x, 0, l.z); this.scene.add(o); this.block(l.x, l.z, l.w + 1 | 0, l.d + 1 | 0, 1); this.ents.push({ t: 'lot', id: 'lot' + i, i, o, box: [l.w + .6, 1.9, l.d + .6], cy: .95, tap: () => { bounce(o, .05); play('boing'); this.onLot?.(i); } }); }
-  dropLot(i) { const e = this.ents.find(e => e.id === 'lot' + i); if (!e) return; this.ents = this.ents.filter(x => x !== e); this.reblock(); return tween(.5, t => e.o.scale.set(1, Math.max(.01, 1 - t), 1)).then(() => this.scene.remove(e.o)); }
+  dropLot(i) { const e = this.ents.find(e => e.id === 'lot' + i); if (!e) return; this.ents = this.ents.filter(x => x !== e); this.reblock(); return tween(.5, t => e.o.scale.set(1, Math.max(.01, 1 - t), 1)).then(() => dispose(e.o)); }
   addPet(pop) {
-    if (this.mine) { this.scene.remove(this.mine.o); this.pets = this.pets.filter(p => p !== this.mine); this.ents = this.ents.filter(e => e.t !== 'mypet'); this.mine = null; } if (!state.pet) return; const me = this.people.me?.o.position || { x: HOME[0], z: 1 }, o = petModel(state.pet), q = { o, path: [], wait: 3, hop: 0, mine: 1 }; o.position.set(me.x - 1.7, 0, me.z + .5); this.scene.add(o); this.mine = q; this.trail = []; this.pets.push(q);
+    if (this.mine) { dispose(this.mine.o); this.pets = this.pets.filter(p => p !== this.mine); this.ents = this.ents.filter(e => e.t !== 'mypet'); this.mine = null; } if (!state.pet) return; const me = this.people.me?.o.position || { x: HOME[0], z: 1 }, o = petModel(state.pet), q = { o, path: [], wait: 3, hop: 0, mine: 1 }; o.position.set(me.x - 1.7, 0, me.z + .5); this.scene.add(o); this.mine = q; this.trail = []; this.pets.push(q);
     this.ents.push({ t: 'mypet', o, box: [1, 1.5, 1.1], cy: .75, tap: () => { play(state.pet.k in { panda: 1, drag: 1 } ? 'bun' : state.pet.k); q.joy = 1.4; const p = this.screen(o.position, 1); sparkle(p.x, p.y, 10, ['heart'], 200); word(ITEMS[state.pet.k].w); } }); if (pop) { popIn(o); q.joy = 2; }
   }
   reset() { // another saved game takes over
-    const mine = e => ['item', 'folk', 'pal', 'mypet', 'lot', 'gift'].includes(e.t); for (const e of this.ents) if (mine(e)) { e.q ? e.q.p.free() : 0; this.scene.remove(e.o); if (e.fn) this.anim = this.anim.filter(f => f !== e.fn); } this.ents = this.ents.filter(e => !mine(e)); this.people = {}; this.pets = []; this.mine = this.gift = null; this.drive = null; for (const e of this.easels) e.id = undefined; this.reblock(); this.n = state.night ? 1 : 0; this.setSeason(state.season, true); this.build(); this.light();
+    const mine = e => ['item', 'folk', 'pal', 'mypet', 'lot', 'gift'].includes(e.t); this.walked = 0; for (const e of this.ents) if (mine(e)) { if (e.q) { this.drop(e.q); e.q.p.free(); } else dispose(e.o); this.scene.remove(e.o); if (e.fn) this.anim = this.anim.filter(f => f !== e.fn); } this.ents = this.ents.filter(e => !mine(e)); this.people = {}; this.pets = []; this.mine = this.gift = null; this.drive = null; for (const e of this.easels) e.id = undefined; this.reblock(); this.n = state.night ? 1 : 0; this.setSeason(state.season, true); this.build(); this.light();
   }
-  removeItem(e) { this.scene.remove(e.o); this.ents = this.ents.filter(x => x !== e); this.anim = this.anim.filter(f => f !== e.fn); if (e.pet) this.pets = this.pets.filter(p => p !== e.pet); else this.reblock(); state.items = state.items.filter(i => i !== e.it); save(); }
+  removeItem(e) { dispose(e.o); this.ents = this.ents.filter(x => x !== e); this.anim = this.anim.filter(f => f !== e.fn); if (e.pet) this.pets = this.pets.filter(p => p !== e.pet); else this.reblock(); state.items = state.items.filter(i => i !== e.it); save(); }
   reblock() { for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const [x, z] = this.pos(i, j), k = j * GW + i; this.grid[k] = land(x, z) < 1.3 ? 1 : road(x, z) < .35 ? 2 : 0; } for (const [k, [x, z]] of Object.entries(SPOT)) k === 'home' ? this.block(x, z, 10, 6, 1) : this.block(x, z - .4, 7, 5, 1); LOTS.forEach((l, i) => { if (!state.land[i]) this.block(l.x, l.z, l.w + 1 | 0, l.d + 1 | 0, 1); }); for (const [x, z] of [[27, -.7], [33, 3.9], [46.600, 3.7], [51.400, 3.7]]) this.block(x, z, 1, 1, 1); for (const [x, z] of EASEL) this.block(x, z, 3, 1, 1); this.block(0, 8.5, 5, 5, 1); for (const e of this.ents) if (e.t === 'tree') this.block(e.o.position.x, e.o.position.z, 1, 1, 1); else if (e.t === 'item' && !e.d.pet && !e.held) this.block(e.it.x, e.it.z, e.d.f, e.d.f > 1 ? Math.max(1, e.d.f - 1) : 1, 1); }
   fits(d, x, z) { const f = d.f, D = f > 1 ? Math.max(1, f - 1) : 1, [i0, j0] = this.cell(x - f / 2 + .5, z - D / 2 + .5); for (let j = j0; j < j0 + D; j++) for (let i = i0; i < i0 + f; i++) if (this.grid[j * GW + i] !== 0) return false; return true; }
   addPerson(id) {
@@ -169,10 +169,11 @@ export class Town {
     const cv = canvas(256, 288), g = cv.getContext('2d'); g.shadowColor = 'rgba(120,60,120,.35)'; g.shadowBlur = 12; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(18, 14, 220, 214, 76); g.fill(); g.beginPath(); g.moveTo(98, 214); g.lineTo(128, 268); g.lineTo(158, 214); g.fill(); g.shadowBlur = 0; const i = new Image(); i.onload = () => { g.drawImage(i, 38, 26, 180, 180); if (shop === 'art') { const p = new Image(); p.onload = () => { g.drawImage(p, 160, 130, 86, 86); t.needsUpdate = true; }; p.src = iconThumb('pencil'); } t.needsUpdate = true; }; i.src = itemThumb(th.pic);
     const t = texture(cv), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, toneMapped: false, fog: false })); s.renderOrder = 9; s.center.set(.5, 0); s.position.y = 1.85; q.o.add(s); q.bub = s; popIn(s); s.userData.pop = 1; play('pop');
   }
-  endAsk(id) { const q = this.people[id]; if (!q) return; q.ask = null; if (q.bub) { q.o.remove(q.bub); q.bub = null; } this.nextAsk = rnd(5, 10); }
+  drop(q) { const b = q.bub; if (!b) return; q.o.remove(b); b.material.map?.dispose(); b.material.dispose(); q.bub = null; }
+  endAsk(id) { const q = this.people[id]; if (!q) return; q.ask = null; this.drop(q); this.nextAsk = rnd(5, 10); }
   greet(id, shop) { const q = this.people[id], [x, z] = SPOT[shop]; this.clear(id, x, z + 6); q.path = []; q.o.position.set(x + .1, 0, z + 3.9); q.o.rotation.y = 0; q.wait = 3.5; q.p.cheer(3); }
 
-  clear(id, x, z) { for (const p of Object.values(this.people)) if (p.id !== id && Math.hypot(p.o.position.x - x, p.o.position.z - z) < 5.5 && !p.ask) { let h; do h = this.freeRoad(); while (Math.hypot(h[0] - x, h[1] - z) < 7); p.o.position.set(h[0], 0, h[1]); p.path = []; } }
+  clear(id, x, z) { for (const p of Object.values(this.people)) if (p.id !== id && !p.me && Math.hypot(p.o.position.x - x, p.o.position.z - z) < 5.5 && !p.ask) { let h; do h = this.freeRoad(); while (Math.hypot(h[0] - x, h[1] - z) < 7); p.o.position.set(h[0], 0, h[1]); p.path = []; } }
   // ---------- paths ----------
   freeRoad() { for (; ;) { const i = Math.floor(rnd(GW)), j = Math.floor(rnd(GH)); if (this.grid[j * GW + i] === 2 && (i + X0 < 24 || Math.random() < .12)) return this.pos(i, j); } }
   route(from, to) {
@@ -226,7 +227,7 @@ export class Town {
   hit(px, py, filter) { // what a finger touched: places she can use beat decorations, and the shape itself beats the empty space around it
     this.ray.setFromCamera(new THREE.Vector2(px / this.w * 2 - 1, 1 - py / this.h * 2), this.cam); const b = new THREE.Box3(), v = new THREE.Vector3(), s = new THREE.Vector3(), out = new THREE.Vector3(), from = this.ray.ray.origin; let L = [];
     for (const e of this.ents) {
-      if (filter && !filter(e)) continue; const small = ['folk', 'gift', 'pal', 'mypet'].includes(e.t) || e.d?.pet, k = e.o.userData.baseScale || 1, bub = e.q?.bub; const box = ex => this.ray.ray.intersectBox(b.setFromCenterAndSize(v.set(e.o.position.x, e.o.position.y + e.cy * k + (bub ? .9 : 0), e.o.position.z), s.set(e.box[0] * k + ex, e.box[1] * k + ex + (bub ? 2.2 : 0), e.box[2] * k + ex)), out);
+      if (filter && !filter(e)) continue; const small = ['folk', 'gift', 'pal', 'mypet'].includes(e.t) || e.d?.pet, k = e.o.userData.baseScale || 1, bub = e.q?.bub; const box = ex => this.ray.ray.intersectBox(b.setFromCenterAndSize(v.set(e.o.position.x, e.o.position.y + e.cy * k + (bub ? .9 : 0), e.o.position.z), s.set(Math.max(e.box[0] * k, bub ? bub.scale.x * k : 0) + ex, e.box[1] * k + ex + (bub ? 2.2 + (bub.scale.y - 1.4) * 2 * k : 0), Math.max(e.box[2] * k, bub ? bub.scale.x * k * .6 : 0) + ex)), out);
       const p = box(small ? .4 : 0); if (!p) continue; const d = p.distanceTo(from); L.push({ e, d, r: filter ? 0 : bub || e.t === 'gift' ? 4 : small && !e.q?.me && box(0) ? 3 : ['shop', 'easel', 'lot'].includes(e.t) ? 2 : small || e.t === 'fountain' || e.t === 'boat' ? 1 : 0 });
     }
     if (!L.length) return null; const top = Math.max(...L.map(x => x.r)); L = L.filter(x => x.r === top).sort((a, b) => a.d - b.d); if (L.length === 1) return L[0].e;

@@ -7,6 +7,6 @@ addEventListener('pointerdown', e => {
 }, true);
 addEventListener('pointercancel', e => down.delete(e.pointerId), true); // the finger was scrolling
 addEventListener('pointerup', e => {
-  const b = down.get(e.pointerId); down.delete(e.pointerId); if (!b || b.disabled || !b.isConnected || !near(b, e, 26)) return; fired = performance.now(); b.click();
+  const b = down.get(e.pointerId); down.delete(e.pointerId); if (!b || b.disabled || !b.isConnected || !near(b, e, 26)) return; fired = performance.now(); b.click(); fired = performance.now();
 }, true);
 addEventListener('click', e => { if (e.isTrusted && performance.now() - fired < 500) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // the browser's own copy of the same tap

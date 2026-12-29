@@ -33,8 +33,8 @@ export function thumb(key, make, { ry = -.42, rx = .3, zoom = 1, look, up = 0 } 
   const o = make(), S = 176, w = new THREE.Group(); w.add(o); w.rotation.y = ry; tS.add(w); w.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(w), c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()), r = Math.max(z.x, z.y * Math.cos(rx) + z.z * Math.sin(rx)) * .54 / zoom; if (look) c.set(...look); c.y += z.y * up;
   const D = r / Math.tan(11 * Math.PI / 180) + z.z * .35; tC.position.set(c.x, c.y + Math.sin(rx) * D, c.z + Math.cos(rx) * D); tC.lookAt(c); tC.updateMatrixWorld();
-  const pr = R.getPixelRatio(), sh = R.shadowMap.enabled; R.shadowMap.enabled = sh; R.setPixelRatio(1); const sz = R.getSize(new THREE.Vector2()); R.setViewport(0, 0, S, S); R.setScissor(0, 0, S, S); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(tS, tC);
-  const q = canvas(S); const g = q.getContext('2d'); g.shadowColor = 'rgba(120,60,130,.5)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.drawImage(R.domElement, 0, R.domElement.height - S, S, S, 0, 0, S, S); R.setScissorTest(false); R.setPixelRatio(pr); R.setViewport(0, 0, sz.x, sz.y); tS.remove(w); o.userData.free?.();
+  const pr = R.getPixelRatio(), sz = R.getSize(new THREE.Vector2()), v = (S + .25) / pr; R.setViewport(0, 0, v, v); R.setScissor(0, 0, v, v); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(tS, tC);
+  const q = canvas(S); const g = q.getContext('2d'); g.shadowColor = 'rgba(120,60,130,.5)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.drawImage(R.domElement, 0, R.domElement.height - S, S, S, 0, 0, S, S); R.setScissorTest(false); R.setViewport(0, 0, sz.x, sz.y); tS.remove(w); o.userData.free?.();
   const u = q.toDataURL(); thumbs.set(key, u); return u;
 }
 export const dropThumb = k => thumbs.delete(k);
@@ -44,7 +44,7 @@ export const iconThumb = id => thumb('u-' + id, () => ICON[id](), { rx: .15, ry:
 // ---------- building blocks ----------
 export function btn(cls, html, fn, label) { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', e => { play('tap'); fn(b, e); }); return b; }
 export const im = src => `<img src="${src}" alt="" draggable="false">`;
-export function hearts() { for (const s of ['#hearts b', '#hearts2 b']) $(s).textContent = state.hearts; }
+export function hearts() { for (const s of ['#hearts b', '#hearts2 b', '#hearts3 b']) $(s).textContent = state.hearts; }
 let wt; export function word(w, speak = w) { const e = $('#word'), c = ['#ff7fae', '#ff9d4d', '#e0ae1f', '#5cc583', '#4fabf0', '#9a7cf5']; e.innerHTML = ''; [...w].forEach((l, i) => { const s = document.createElement('span'); s.textContent = l; s.style.color = c[i % 6]; e.append(s); }); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); if (speak) say(speak); }
 export const pointAt = (x, y) => { const h = $('#hand'); if (x === undefined) { h.hidden = true; return; } h.hidden = false; h.style.left = x + 'px'; h.style.top = y + 'px'; };
 
@@ -72,6 +72,10 @@ export function stepFx(dt) {
 export async function wipe(mid) {
   const s = $('#iris'), path = s.firstElementChild, W = innerWidth, H = innerHeight, M = Math.hypot(W, H) * .95;
   const set = r => { const n = v => (v * r).toFixed(1), X = W / 2, Y = H / 2, q = (x, y) => (X + x * r).toFixed(1) + ' ' + (Y + y * r).toFixed(1); path.setAttribute('d', `M-9-9H${W + 9}V${H + 9}H-9z` + (r > 1 ? `M${q(0, .9)}C${q(-1.5, -.1)} ${q(-.95, -1.1)} ${q(-.35, -.95)}C${q(-.15, -.9)} ${q(0, -.7)} ${q(0, -.5)}C${q(0, -.7)} ${q(.15, -.9)} ${q(.35, -.95)}C${q(.95, -1.1)} ${q(1.5, -.1)} ${q(0, .9)}z` : '')); };
-  s.removeAttribute('hidden'); play('whoosh'); await tween(.5, t => set(M * (1 - t) * 1.5), ease.inOut); await mid(); await tween(.12, () => {}); play('whoosh'); await tween(.6, t => set(M * t * 1.5), ease.inOut); s.setAttribute('hidden', '');
+  s.removeAttribute('hidden'); play('whoosh'); await tween(.5, t => set(M * (1 - t) * 1.5), ease.inOut); let err; try { await mid(); } catch (e) { err = e; } await tween(.12, () => {}); play('whoosh'); await tween(.6, t => set(M * t * 1.5), ease.inOut); s.setAttribute('hidden', ''); if (err) throw err; // never leave the curtain down
 }
-export function show(id) { for (const l of ['town', 'build', 'shop', 'draw', 'pick']) $('#' + l).hidden = l !== id; }
+export function fitTabs() { // every tab on the screen at once: smaller, or in two lines, but never hidden
+  const T = $('#sTabs'), n = T.children.length, box = T.parentElement; if (!n || !box.clientHeight) return; T.style.removeProperty('--s'); const s = T.firstChild.offsetWidth, gap = parseFloat(getComputedStyle(T).rowGap) || 6, port = matchMedia('(orientation:portrait)').matches, c = getComputedStyle(box), room = (port ? box.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) : box.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) - 18;
+  let k = n, t = (room + gap) / n - gap; if (t < Math.min(s, 46)) { k = Math.ceil(n / 2); t = (room + gap) / k - gap; } T.style.setProperty('--s', Math.floor(Math.max(30, Math.min(s, t))) + 'px'); T.style.setProperty('--k', k);
+}
+export function show(id) { for (const l of ['town', 'build', 'shop', 'draw', 'pick', 'room']) $('#' + l).hidden = l !== id; }
