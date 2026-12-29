@@ -333,6 +333,9 @@ export class Person {
     else if (this.act === 'knock') { fwd[0] = -1.55 + Math.sin(t * 17) * .3; A[0] = .1; }
     else if (this.act === 'pet') { fwd[0] = -1.15 + Math.sin(t * 6) * .3; A[0] = .15; tilt = .08; }
     else if (this.act === 'ride') { fwd = [-1, -1]; A = [-.3, .3]; }
+    else if (this.act === 'scoot') { fwd = [-1.15, -1.15]; A = [-.28, .28]; tilt = .06; }
+    else if (this.act === 'pedal') { const s = this.speed > 1 ? Math.sin(t * 11) * .45 : 0; fwd = [-1.05, -1.05]; A = [-.3, .3]; L = [-.95 + s, -.95 - s]; tilt = .08; }
+    else if (this.act === 'saddle') { fwd = [-.8, -.8]; A = [-.22, .22]; L = [-1.35, -1.35]; }
     else if (this.act === 'lie') { A = [-.2, .2]; bob = 0; tilt = 0; }
     else if (this.act === 'pose') { A = [-.55, .55]; tilt = Math.sin(t * 1.4) * .06; ry = Math.sin(t * .8) * .06; }
     if (this.low) L = [-1.5, -1.5];

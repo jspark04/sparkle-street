@@ -6,14 +6,15 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 - **A big town** – shops in the middle, a market street with a café, a park with a playground, a beach, a farm with a garden, and a picture map to hop between them
 - **Play** – walk up to a thing and she uses it: swings, slides, a seesaw her pet rides too, benches, pools, and more
 - **At home** – walk up to furniture and a button lets her sit, sleep, bathe, ride or play; an easel indoors can be drawn on, and so can the sign by her front door
+- **Ride** – a scooter, a bike and a unicorn get her around town faster; she hops off by herself to use things
 - **Dance** – on the park bandstand the band plays a dance tune while she dances
-- **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations or give them to friends who ask
+- **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations, in town or inside her house, or give them to friends who ask
 - **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each
 - **My house** – go inside: add up to eight rooms, with furniture, toys, wallpaper and floors, and your own drawings framed on the wall; the house grows on the outside too
 - **Café** – make cakes, cupcakes and ice cream for yourself or a hungry friend
 - **Shop** – dress yourself and the townsfolk: dresses, or tops with skirts and trousers, fabrics, a picture on the shirt, hats, glasses, jewels, wings, shoes and socks
 - **Salon** – hair, and makeup painted straight onto the face
-- **Art** – free drawing and colouring pages that hang in town, fabric and shirt pictures you can wear, shop signs, and pets that come alive
+- **Art** – free drawing and colouring pages that hang in town, fabric and shirt pictures you can wear, shop signs (tap a sign in town to draw a new one), and pets that come alive
 - **Build** – houses, trees, food, beach things and animals, bought with hearts
 - Four seasons, day and night
 - Four saved games per device
