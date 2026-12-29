@@ -324,7 +324,7 @@ export class Person {
   wave(t = 1.6) { this.act = 'wave'; this.actT = t; this.expr = 'joy'; }
   update(dt) {
     this.t += dt * this.speed; const t = this.t, [la, ra] = this.arms, [ll, rl] = this.legs, b = this.body;
-    let bob = Math.sin(t * 2.2) * .008, A = [-.06, .06], fwd = [0, 0], L = [0, 0], tilt = Math.sin(t * 1.1) * .035, ry = 0;
+    let bob = Math.sin(t * 2.2) * .008, A = [-.06, .06], fwd = [0, 0], L = [0, 0], Lz = [0, 0], tilt = Math.sin(t * 1.1) * .035, ry = 0;
     const hold = this.look.hand !== 'none';
     if (this.act === 'walk') { const w = Math.sin(t * 9); L = [w * .7, -w * .7]; fwd = [-w * .6, w * .6]; bob = Math.abs(Math.cos(t * 9)) * .05; tilt = Math.sin(t * 9) * .03; }
     else if (this.act === 'cheer') { bob = Math.abs(Math.sin(t * 8)) * .16; A = [-2.3 + Math.sin(t * 16) * .15, 2.3 - Math.sin(t * 16) * .15]; tilt = Math.sin(t * 8) * .09; ry = Math.sin(t * 4) * .2; }
@@ -339,15 +339,15 @@ export class Person {
     else if (this.act === 'knock') { fwd[0] = -1.55 + Math.sin(t * 17) * .3; A[0] = .1; }
     else if (this.act === 'pet') { fwd[0] = -1.15 + Math.sin(t * 6) * .3; A[0] = .15; tilt = .08; }
     else if (this.act === 'ride') { fwd = [-1, -1]; A = [-.3, .3]; }
-    else if (this.act === 'scoot') { fwd = [-1.15, -1.15]; A = [-.28, .28]; tilt = .06; }
-    else if (this.act === 'pedal') { const s = this.speed > 1 ? Math.sin(t * 11) * .45 : 0; fwd = [-1.05, -1.05]; A = [-.3, .3]; L = [-.95 + s, -.95 - s]; tilt = .08; }
-    else if (this.act === 'saddle') { fwd = [-.8, -.8]; A = [-.22, .22]; L = [-1.35, -1.35]; }
+    else if (this.act === 'scoot') { fwd = [-1.25, -1.25]; A = [-.18, .18]; tilt = .04; bob = 0; if (this.speed > 1) L[1] = Math.max(0, Math.sin(t * 5.5)) * .6; }
+    else if (this.act === 'pedal') { const s = this.speed > 1 ? Math.sin(t * 11) * .45 : 0; fwd = [-1.25, -1.25]; A = [-.18, .18]; L = [-.95 + s, -.95 - s]; tilt = .05; bob = 0; }
+    else if (this.act === 'saddle') { fwd = [-1.1, -1.1]; A = [.25, -.25]; L = [-.3, -.3]; Lz = [-1.1, 1.1]; bob = 0; }
     else if (this.act === 'lie') { A = [-.2, .2]; bob = 0; tilt = 0; }
     else if (this.act === 'pose') { A = [-.55, .55]; tilt = Math.sin(t * 1.4) * .06; ry = Math.sin(t * .8) * .06; }
     if (this.low) L = [-1.5, -1.5];
-    if (hold && this.act !== 'cheer' && this.act !== 'whee') { fwd[1] = fwd[1] * .2 - .85; if (this.act !== 'wave') A[1] = .12; }
+    if (hold && !['cheer', 'whee', 'scoot', 'pedal', 'saddle'].includes(this.act)) { fwd[1] = fwd[1] * .2 - .85; if (this.act !== 'wave') A[1] = .12; }
     const k = Math.min(1, dt * 14), go = (o, p, v) => { o.rotation[p] += (v - o.rotation[p]) * k; };
-    go(la, 'z', A[0]); go(ra, 'z', A[1]); go(la, 'x', fwd[0]); go(ra, 'x', fwd[1]); go(ll, 'x', L[0]); go(rl, 'x', L[1]); go(this.head, 'z', tilt); go(b, 'y', ry); b.position.y += (bob - b.position.y) * k;
+    go(la, 'z', A[0]); go(ra, 'z', A[1]); go(la, 'x', fwd[0]); go(ra, 'x', fwd[1]); go(ll, 'x', L[0]); go(rl, 'x', L[1]); go(ll, 'z', Lz[0]); go(rl, 'z', Lz[1]); go(this.head, 'z', tilt); go(b, 'y', ry); b.position.y += (bob - b.position.y) * k;
     if (this.handG) this.handG.rotation.x = -ra.rotation.x; 
     if (this.actT !== undefined) { this.actT -= dt; if (this.actT <= 0) { this.actT = undefined; this.act = this.rest || 'idle'; this.expr = this.lock || 'smile'; } }
     this.blinkAt -= dt; if (this.blinkAt < 0) this.blinkAt = rnd(2, 5);

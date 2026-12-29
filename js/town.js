@@ -221,7 +221,7 @@ export class Town {
   fast() { const r = !this.hold && RIDES[state.ride]; return r ? r.sp : 1; } // riding is quicker than walking, and her pet keeps up
   riding(q, moving, dt) { // her scooter, bike or unicorn goes wherever she goes; she hops off to use things
     const k = RIDES[state.ride] ? state.ride : null; if (this.rideK !== k) { if (this.rideG) { q.o.remove(this.rideG); dispose(this.rideG); } this.rideG = k ? RIDES[k].b() : null; if (this.rideG) q.o.add(this.rideG); this.rideK = k; q.o.position.y = 0; q.ring.position.y = .05; if (!k && ['scoot', 'pedal', 'saddle'].includes(q.p.act)) q.p.act = 'idle'; }
-    const g = this.rideG; if (!g) return; const R = RIDES[k], y = R.lift + rideTick(g, k, dt, moving ? 5 * R.sp : 0); g.visible = true; q.o.position.y = y; g.position.y = -y; q.ring.position.y = .05 - y; if (!(q.p.actT > 0)) q.p.act = R.pose;
+    const g = this.rideG; if (!g) return; const R = RIDES[k], y = R.lift + rideTick(g, k, dt, moving ? 5 * R.sp : 0, q.p); g.visible = true; q.o.position.y = y; g.position.y = -y; q.ring.position.y = .05 - y; if (!(q.p.actT > 0)) q.p.act = R.pose;
   }
   dry(x, z) { const [i, j] = this.cell(x, z); return i >= 0 && j >= 0 && i < GW && j < GH && this.grid[j * GW + i] !== 1; } // ground for feet and paws: not the sea, a pool, a pond or a house
   ashore(x, z) { for (const [a, b] of [[-1.2, .4], [1.2, .4], [0, 1.3], [0, -1.3], [-1.6, -1], [1.6, -1], [0, 0], [-2.4, 0], [2.4, 0], [0, 2.5], [0, -2.5]]) if (this.dry(x + a, z + b)) return [x + a, z + b]; return null; } // the closest dry spot beside a place
