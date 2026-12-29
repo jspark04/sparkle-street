@@ -3,8 +3,11 @@
 A pastel 3D toy town for young children to dress up, paint, draw and decorate. Made for touch and pen; no reading needed. It runs in the browser, installs like an app and works offline.
 
 - **Me** – make your own character, pick a pet that follows you, and walk around with the thumb stick
-- **My land** – a building site to turn into your own house, garden, pool and playground
-- **My room** – go inside the house: furniture, toys, wallpaper and floors, and your own drawings framed on the wall
+- **A big town** – shops in the middle, a market street with a café, a park with a playground, a beach, a farm with a garden, and a picture map to hop between them
+- **Play** – walk up to a thing and she uses it: swings, slides, benches, pools, and more
+- **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each
+- **My house** – go inside: add up to eight rooms, with furniture, toys, wallpaper and floors, and your own drawings framed on the wall; the house grows on the outside too
+- **Café** – make cakes, cupcakes and ice cream for yourself or a hungry friend
 - **Shop** – dress yourself and the townsfolk: dresses, or tops with skirts and trousers, fabrics, a picture on the shirt, hats, glasses, jewels, wings, shoes and socks
 - **Salon** – hair, and makeup painted straight onto the face
 - **Art** – free drawing and colouring pages that hang in town, fabric and shirt pictures you can wear, shop signs, and pets that come alive
@@ -31,10 +34,10 @@ The town is saved on each device separately. Clearing the browser's website data
 
 ## Updating
 
-Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch the new files. If you add a file, list it in `FILES` there.
+Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch the new files. If you add a file, list it in `FILES` there. The round arrow button on the title screen fetches the newest version on demand; the number under it is the version on the device. Saved games are kept.
 
 ## Code
 
-`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the main screens; `models.js` and `character.js` build the 3D models; `home.js` holds her house, the building site and her pet, and `maker.js` is where they are designed; `room.js` is the inside of the house. `store.js` saves. `music.js` holds the tunes and instruments.
+`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the main screens; `models.js` and `character.js` build the 3D models; `home.js` holds her house, the building site and her pet, and `maker.js` is where they are designed; `room.js` is the inside of the house, `fun.js` is what she does with each thing, `places.js` holds the park, beach and farm, `treats.js` the café treats, and `world.js` where the places are. `store.js` saves. `music.js` holds the tunes and instruments.
 
 Third-party: [three.js](https://threejs.org) (MIT) and the Fredoka font (OFL); licences are in `vendor/`.

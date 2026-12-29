@@ -1,0 +1,2 @@
+// Where the play places are, shared by the town and the things in it.
+export const PLACES = { play: [-15, 41, 6.5], ball: [-5, 42.5, 3], keys: [8.5, 39.6, 4.4], pond: [15, 43.8, 4], picnic: [7, 46.5, 2.5], beach: [0, 53.5, 16], castle: [-9, 53, 2.2], garden: [-46, 9.5, 5.6], barn: [-50, -6.5, 4.4], gazebo: [18.6, 38.5, 3], arch: [0, 37.4, 4], pen: [-44.5, -6.1, 3.6], mill: [-55, -3.2, 2.2], gate: [31.5, 1.6, 2] };

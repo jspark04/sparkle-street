@@ -39,10 +39,15 @@ export const sfx = {
   whoosh: t => noise(t, .45, 400, .14, .8, 2600), brush: t => noise(t, .09, rnd(2200, 3400), .022, .7), spray: t => noise(t, .1, 5200, .025, .5),
   place: t => { tone(48, t, .14, { v: .3, to: 40 }); ding('marimba', 72, t + .05, .3, .6); ding('box', 84, t + .12, .4, .5); }, snip: t => { noise(t, .05, 5200, .16, 3); noise(t + .09, .05, 4400, .16, 3); },
   splash: t => { noise(t, .3, 1400, .13, .8, 500); tone(80, t + .05, .1, { v: .08, to: 90 }); },
+  whee: t => { tone(74, t, .2, { type: 'triangle', v: .1, to: 88 }); tone(88, t + .18, .38, { type: 'triangle', v: .1, to: 78 }); }, munch: t => { for (const d of [0, .15]) noise(t + d, .06, 900, .1, 2, 500); },
+  knock: t => { for (const d of [0, .17, .34]) tone(50, t + d, .06, { v: .28, to: 44 }); }, kick: t => { tone(52, t, .1, { v: .26, to: 40 }); noise(t, .03, 1800, .05); },
   dog: t => { for (const d of [0, .2]) tone(57, t + d, .1, { type: 'sawtooth', v: .12, to: 50 }); }, cat: t => { tone(76, t, .18, { type: 'triangle', v: .16, to: 83 }); tone(83, t + .17, .3, { type: 'triangle', v: .15, to: 74 }); },
   bun: t => { for (const d of [0, .1, .2]) tone(88 + d * 20, t + d, .07, { v: .1 }); }, duck: t => { for (const d of [0, .17, .34]) { tone(64, t + d, .1, { type: 'sawtooth', v: .09, to: 59 }); noise(t + d, .08, 1100, .07, 4); } },
   pig: t => { for (const d of [0, .16]) noise(t + d, .12, 420, .3, 5, 260); }, fox: t => { for (const d of [0, .13]) tone(79, t + d, .1, { type: 'triangle', v: .14, to: 72 }); }, uni: t => { sfx.spark(t); sfx.spark(t + .22); },
 };
+[60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => { sfx['k' + i] = t => { ding('marimba', n + 12, t, .5, .8); ding('box', n + 24, t, .8, .4); }; }); // the singing keys in the park
+sfx.moo = t => { tone(46, t, .55, { type: 'sawtooth', v: .1, to: 41 }); tone(53, t, .55, { type: 'triangle', v: .14, to: 48 }); }; sfx.baa = t => { for (let i = 0; i < 5; i++) tone(66 - i * .4, t + i * .075, .09, { type: 'sawtooth', v: .07 }); };
+sfx.peep = t => { for (const d of [0, .13]) tone(96, t + d, .07, { v: .09, to: 101 }); }; sfx.pour = t => { noise(t, .9, 2600, .05, .7, 1500); for (let i = 0; i < 5; i++) tone(88 + (i * 5) % 9, t + .1 + i * .15, .06, { v: .05, to: 96 }); };
 export const play = n => { if (ac && on && sfx[n]) sfx[n](ac.currentTime + .005); };
 
 // The band plays a different tune for each place; muting pauses it.

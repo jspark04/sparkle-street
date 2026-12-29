@@ -14,10 +14,14 @@ const fresh = () => ({
     max: { n: 'Max', look: newLook({ skin: S[5], eye: '#6b4a3e', hair: { s: 'short', c: H[1], tip: null }, outfit: { s: 'pants', c: C[2], p: 'plain', c2: C[6] }, shoe: { s: 'shoe', c: C[9] } }) },
     ava: { n: 'Ava', look: newLook({ skin: S[2], eye: '#8a5a44', hair: { s: 'braid', c: H[2], tip: null }, outfit: { s: 'coat', c: C[5], p: 'plain', c2: C[6] }, shoe: { s: 'boot', c: C[8] } }) },
     kai: { n: 'Kai', look: newLook({ skin: S[2], eye: '#46303c', hair: { s: 'bob', c: H[1], tip: null }, outfit: { s: 'pants', c: C[4], p: 'check', c2: C[10] }, shoe: { s: 'shoe', c: C[3] } }) },
+    ivy: { n: 'Ivy', look: newLook({ skin: S[0], eye: '#5fa878', hair: { s: 'braid', c: H[2], tip: null }, outfit: { s: 'dress', c: C[2], p: 'plain', c2: C[8] }, shoe: { s: 'boot', c: C[2] } }) },
+    sam: { n: 'Sam', look: newLook({ skin: S[4], eye: '#46303c', hair: { s: 'short', c: H[1], tip: null }, outfit: { s: 'pants', c: C[1], p: 'star', c2: C[9] }, shoe: { s: 'shoe', c: C[5] } }) },
+    noa: { n: 'Noa', look: newLook({ skin: S[2], eye: '#6c7fd8', hair: { s: 'long', c: H[5], tip: null }, outfit: { s: 'tutu', c: C[5], p: 'plain', c2: C[2] }, shoe: { s: 'shoe', c: C[8] } }) },
+    eli: { n: 'Eli', look: newLook({ skin: S[1], eye: '#7a4b35', hair: { s: 'curl', c: H[3], tip: null }, outfit: { s: 'pants', c: C[8], p: 'line', c2: C[3] }, shoe: { s: 'boot', c: C[10] } }) },
     bea: { n: 'Bea', look: newLook({ skin: S[4], eye: '#8a5a44', hair: { s: 'bun', c: H[0], tip: null }, outfit: { s: 'tutu', c: C[0], p: 'plain', c2: C[6] }, shoe: { s: 'shoe', c: C[0] } }) },
   },
   items: [['house', -16, 7], ['blue', 16, 6], ['tree', -20, 4], ['tree', -13, 12], ['bush', -8, 5], ['rose', -7, 9], ['rose', 7, 9], ['rose', 7, 5], ['lamp', -5, 3.9], ['lamp', 5, 3.9], ['bench', -8, 12], ['tree', 9, 12], ['sun', 17, 12], ['palm', 20, 9], ['palm', 13, 14], ['dog', -9, 7], ['cat', 8, 7], ['mush', -18, 11], ['bush', 20, 3]].map(([t, x, z], i) => ({ id: i + 1, t, x, z })),
-  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0,
+  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0, rooms: null, treats: 0, garden: null, shells: 0,
 });
 export let state = fresh();
 export const img = new Map();   // id -> HTMLImageElement
