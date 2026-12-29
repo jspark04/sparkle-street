@@ -193,7 +193,13 @@ export function sockKit(k, s, sc) {
   if (s === 'rsock') for (let i = 0; i < 6; i++) k.add(cyl(.081 - i * .0006, .08, .038, .006, 16), RB[i], 0, -.3 + i * .034, 0);
 }
 const necklace = (n, fn, out = 0) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, f = Math.max(0, Math.cos(a)); fn(Math.sin(a) * (.145 + .05 * f + out), .792 - .085 * f ** 1.5, Math.cos(a) * (.125 + .105 * f + out), i); } };
+export const BEADC = ['#ff7fae', '#ffb84d', '#ffdc7d', '#8bd68b', '#9ed3ff', '#b79cff', '#ffffff', '#ff7272'];
+function bead3(k, s, c, x, y, z) { // one bead of a necklace she threaded herself
+  const o = { m: 'gloss' }; if (s === 'h') k.add(symGeo('heart', .05, .4, .15), c, x, y - .004, z, { ...o, ry: Math.atan2(x, z) }); else if (s === 's') k.add(symGeo('star', .052, .4, .15), c, x, y, z, { ...o, ry: Math.atan2(x, z) }); else if (s === 'c') k.add(rbox(.062, .062, .062, .016), c, x, y, z, { ...o, ry: Math.atan2(x, z) });
+  else if (s === 'f') { const a = Math.atan2(x, z), cx = Math.cos(a), sx = Math.sin(a); for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; k.add(ball(.022, 8), c, x + Math.cos(q) * .03 * cx, y + Math.sin(q) * .03, z - Math.cos(q) * .03 * sx, o); } k.add(ball(.02, 8), c === '#ffdc7d' ? '#fff' : '#ffdc7d', x + sx * .012, y, z + cx * .012, o); } else k.add(ball(.036, 12), c, x, y, z, o);
+}
 export function neckKit(k, n) {
+  if (n.startsWith('my:')) { const c = n.slice(3), F = [14, 15, 16, 17, 0, 1, 2, 3, 4]; necklace(18, (x, y, z, i) => { const j = F.indexOf(i), s = j < 0 ? '_' : c[j * 2], col = j < 0 ? null : BEADC[+c[j * 2 + 1]]; if (!col || s === '_') k.add(ball(.016, 6), '#fff', x, y, z, { m: 'gloss' }); else bead3(k, s, col, x, y, z); }, .012); return; }
   if (n === 'beads') necklace(18, (x, y, z, i) => k.add(ball(.03, 10), RB[i % 6], x, y, z, { m: 'gloss' }));
   if (n === 'locket') { necklace(30, (x, y, z) => k.add(ball(.013, 6), P.yellow, x, y, z, { m: 'gold' })); k.add(symGeo('heart', .058, .4, .15), P.rose, 0, .665, .236, { m: 'gloss' }); }
   if (n === 'scarf') { k.add(torus(.135, .062, TAU, 24), P.rose, 0, .8, 0, { rx: PI / 2 }); k.add(taper([[.07, .8, .13], [.12, .69, .21], [.13, .56, .225]], [.062, .05], { flat: .5 }), P.rose); for (let i = 0; i < 3; i++) k.add(ball(.022, 8), '#fff', .1 + i * .03, .53, .23); k.add(torus(.135, .064, TAU, 24), '#fff', 0, .8, 0, { rx: PI / 2, s: [1, 1, .25] }); }

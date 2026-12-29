@@ -7,6 +7,8 @@ import { play, say } from './audio.js';
 import { RIDES } from './rides.js';
 import { PICS } from './places.js';
 import { FURN } from './room.js';
+import { craftPic } from './craft.js';
+import { stallPic, showPic } from './market.js';
 
 const I = k => () => itemThumb(k), U = k => () => iconThumb(k), sv = (n, c = '#ff6fa3') => () => 'data:image/svg+xml,' + encodeURIComponent(svg(n).replace('<svg', `<svg xmlns="http://www.w3.org/2000/svg" color="${c}"`));
 const num = (n, c) => () => { const cv = canvas(160), g = cv.getContext('2d'); g.translate(80, 84); g.scale(6, 6); g.fillStyle = c; g.fill(new Path2D('M0 10C-15 0 -8 -9 -2.800 -6.800 -1 -6 0 -4 0 -4s1 -2 2.800 -2.800C8 -9 15 0 0 10z')); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.font = '700 64px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 80, 78); return cv.toDataURL(); };
@@ -20,7 +22,7 @@ export const STICKERS = [
   ['boat', 'boat', () => PICS.boat(), 'Sail the boat at the beach!'], ['castle', 'castle', () => PICS.castle(), 'Build a sand castle on the beach!'], ['chair', 'climb', () => PICS.chair(), 'Climb the tall chair on the beach!'], ['ice', 'ice', I('ice'), 'Get an ice cream on the beach!'], ['duck', 'duck', I('duck'), 'Feed the ducks at the pond!'], ['cow', 'cow', () => PICS.cow(), 'Feed the animals on the farm!'],
   find('shell'), find('starfish'), find('carrot'), find('berry'), find('sunflower'), find('pumpkin'), find('tulip'),
   ['art', 'art', U('art'), 'Draw a picture at the art house!'], ['color', 'color', U('sheet'), 'Color in a page at the art house!'], ['cloth', 'cloth', U('fabric'), 'Draw your own cloth at the art house!'], ['print', 'shirt', U('pencil'), 'Draw a picture for your shirt!'], ['pal', 'alive', I('cat'), 'Draw a pet at the art house. It comes alive!'], ['sign', 'sign', U('sign'), 'Draw a new sign for a shop!'],
-  ['photo', 'photo', cam, 'Take a photo with the camera!'], ['treat', 'cake', I('cake'), 'Make a treat at the café!'], ['hair', 'hair', U('comb'), 'Get new hair at the salon!'], ['dress', 'dress', U('dress'), 'Dress up at the shop!'], ['pet', 'pet', U('paw'), 'Pick a pet at the pet house!'],
+  ['photo', 'photo', cam, 'Take a photo with the camera!'], ['craft', 'beads', craftPic, 'Make a necklace at the art house!'], ['shop', 'shop', stallPic, 'Sell things at your shop, by the cake house!'], ['show', 'show', showPic, 'Walk in the fashion show, by the dress shop!'], ['treat', 'cake', I('cake'), 'Make a treat at the café!'], ['hair', 'hair', U('comb'), 'Get new hair at the salon!'], ['dress', 'dress', U('dress'), 'Dress up at the shop!'], ['pet', 'pet', U('paw'), 'Pick a pet at the pet house!'],
   ['scooter', 'scooter', ride('scooter'), 'Ride a scooter!'], ['bike', 'bike', ride('bike'), 'Ride a bike!'], ['pony', 'unicorn', ride('pony'), 'Ride a unicorn!'],
   ['house', 'house', U('home'), 'Build your house!'], ['room', 'room', U('hammer'), 'Build a new room in your house!'], ['furn', 'sofa', () => thumb('f-sofa', () => FURN.sofa.b()), 'Put something new in your room!'], ['lot', 'garden', U('plant'), 'Clear your land and build on it!'],
   ['help1', 'friend', num(1, '#ff7fae'), 'Help a friend with a wish!'], ['help5', 'friends', num(5, '#b79cff'), 'Help five friends!'], ['help15', 'friends', num(15, '#ffb84d'), 'Help fifteen friends!'], ['bring', 'give', sv('bag'), 'Give a friend something from your bag!'], ['gift', 'gift', () => thumb('p-gift', () => giftBalloon(P.rose), { zoom: .9 }), 'Pop a gift balloon!'],
