@@ -14,6 +14,7 @@ import { unlock, play, say, setSound, setMood, mood } from './audio.js';
 import { RIDES } from './rides.js';
 import { Craft, craftPic } from './craft.js';
 import { stallPic, showPic, GOODS } from './market.js';
+import { woodsPic } from './nature.js';
 import { stick, showNext, openBook, bookLoad, initBook, cameraModel } from './book.js';
 import { rehearse } from './music.js';
 import './touch.js';
@@ -108,7 +109,7 @@ function pickLot(i, w) { // she chooses what goes on her land
   const on = new Set([...new Set(THEME[w].map(t => t[0]))].slice(0, 4)); setTimeout(() => mode === 'pick' && say('Pick what you want!'), 500);
   cards([...POOL[w].map(t => [itemThumb(t), ITEMS[t].w, () => { }, b => { b.classList.toggle('cur', on.has(t)); b.addEventListener('click', () => { if (on.has(t)) on.delete(t); else if (on.size >= 5) return play('no'); else on.add(t); b.classList.toggle('cur', on.has(t)); play(on.has(t) ? 'pop' : 'tap'); }); }]), [null, 'build', () => on.size ? clearLot(i, w, [...on]) : play('no'), b => { b.classList.add('go'); b.querySelector('i').innerHTML = svg('check'); }]], () => lotMenu(i)); $('#cards').classList.add('many');
 }
-const TRIP = [['home', () => itemThumb('house'), 49, 1.6], ['town', () => thumb('m-town', fountain, { ry: -.3, rx: .3 }), 0, 4.6], ['cake', () => thumb('m-cafe', SHOP.cafe, { ry: -.35, rx: .12 }), -10, 33.4], ['park', () => itemThumb('slide'), -15, 35.4], ['beach', () => itemThumb('sun'), 0, 49.4], ['farm', () => itemThumb('pig'), -46, 2.2]];
+const TRIP = [['home', () => itemThumb('house'), 49, 1.6], ['town', () => thumb('m-town', fountain, { ry: -.3, rx: .3 }), 0, 4.6], ['cake', () => thumb('m-cafe', SHOP.cafe, { ry: -.35, rx: .12 }), -10, 33.4], ['park', () => itemThumb('slide'), -15, 35.4], ['beach', () => itemThumb('sun'), 0, 49.4], ['farm', () => itemThumb('pig'), -46, 2.2], ['woods', woodsPic, -24.3, 16.2]];
 // ---------- her bag: what she finds, and what she can do with it ----------
 const bagN = () => FINDS.reduce((n, k) => n + (state.bag[k] || 0), 0);
 const rideThumb = k => thumb('ride-' + k, () => RIDES[k].b(), { ry: -1.05, rx: .16, zoom: 1.1 });
@@ -178,7 +179,7 @@ gl.addEventListener('pointerup', end); gl.addEventListener('pointercancel', end)
 gl.addEventListener('wheel', e => { if (town) town.want.d = clamp(town.want.d * (1 + e.deltaY * .001), 10, 46); }, { passive: true });
 function tap(x, y) {
   if (mode === 'build') { if (sel) { const h = town.hit(x, y, e => e === sel.e); if (!h) moveSel(x, y); return; } const h = town.hit(x, y, e => e.t === 'item'); if (h) pickUp(h); return; } if (mode !== 'town') return; const h = town.hit(x, y); if (h) { h.tap(); if (h.use && mode === 'town') town.use(h); return; } const f = town.floor(x, y); if (!f) return; town.stopUse();
-  if (land(f.x, f.z) < 0) { play('splash'); sparkle(x, y, 8, ['dot'], 160); return; } const me = town.people.me, p = town.route(me.o.position, [f.x, f.z], true); play('tap'); sparkle(x, y, 5, ['heart', 'star'], 90); if (p) { me.path = p; me.wait = 3; const o = me.o.position; town.aim(o.x, o.z - 1.2, town.want.d); town.follow = true; if (!state.seen.walk) { state.seen.walk = 1; save(); pointAt(); } }
+  if (land(f.x, f.z) < 0 && !town.dry(f.x, f.z)) { play('splash'); sparkle(x, y, 8, ['dot'], 160); return; } const me = town.people.me, p = town.route(me.o.position, [f.x, f.z], true); play('tap'); sparkle(x, y, 5, ['heart', 'star'], 90); if (p) { me.path = p; me.wait = 3; const o = me.o.position; town.aim(o.x, o.z - 1.2, town.want.d); town.follow = true; if (!state.seen.walk) { state.seen.walk = 1; save(); pointAt(); } }
 }
 
 // ---------- building ----------

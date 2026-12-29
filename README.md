@@ -13,6 +13,7 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 - **Her own shop** – a market stall by the café: friends come and ask for something, she hands it over and earns hearts; she can sell the shells and vegetables she found and the necklaces she made, and draw the stall's sign
 - **Fashion show** – tap the gold star by the dress shop: a carpet rolls out, friends gather, music plays, and she walks and poses
 - **Time passes** – a long day, a pink sunset, a short night with lamps and stars, then sunrise; a new season every other morning. The moon and flower buttons still let her choose, and sleeping in her bed at night brings the morning
+- **The woods** – west of the fountain a sandy trail winds through a flower meadow, over a wooden bridge across the brook, past a lily lake and into the woods (logs to sit on, mushrooms, stumps). Trees squash down when they would hide her. Hills, a lighthouse, little islands and rocky coves break up the shoreline. The map has a *woods* stop.
 - **Dance** – on the park bandstand the band plays a dance tune while she dances
 - **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations, in town or inside her house, or give them to friends who ask
 - **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each
