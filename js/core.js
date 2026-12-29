@@ -80,6 +80,7 @@ export const MAT = {
   glow: std({ roughness: .18, emissive: 0xffc861, emissiveIntensity: 0 }),
   gold: std({ roughness: .25, metalness: .55 }),
   hair: std({ roughness: .42 }),
+  curl: std({ roughness: .5 }), // round curls catch their own light, no shine band
 };
 
 // ---------- geometry primitives ----------
@@ -151,6 +152,9 @@ export function skirt(profile, folds = 0, amp = 0, s = 64) {
     if (i < rows - 1 && j < s) { const k = i * (s + 1) + j, q = k + s + 1; idx.push(k, k + 1, q, q, k + 1, q + 1); }
   }
   return surface(pos, uv, idx, s + 1);
+}
+export function lining(g, y = -.004) { // the inside of a skirt, so it never looks torn from below
+  const b = g.clone(), n = b.attributes.normal; b.setIndex([...g.index.array].reverse()); for (let i = 0; i < n.array.length; i++) n.array[i] *= -1; return b.translate(0, y, 0);
 }
 
 // ---------- Kit: collects coloured parts and merges them into one mesh per material ----------

@@ -1,5 +1,5 @@
 // Chibi townsfolk: body, hair, clothes, accessories and a paintable face.
-import { THREE, Kit, MAT, SYM, sym, rbox, ball, cap, torus, cyl, lathe, symGeo, taper, surface, skirt, canvas, texture, shade, lerp, clamp, smooth, TAU, tween, ease, rnd } from './core.js';
+import { THREE, Kit, MAT, SYM, sym, rbox, ball, cap, torus, cyl, lathe, symGeo, taper, surface, skirt, lining, canvas, texture, shade, lerp, clamp, smooth, TAU, tween, ease, rnd } from './core.js';
 import { PAL as P } from './models.js';
 const PI = Math.PI;
 
@@ -100,7 +100,7 @@ const bangs = (kind) => ph => { // hairline angle (from crown) around the head
   return lerp(lerp(f, kind === 'short' ? 92 : 113, side), kind === 'short' ? 118 : 132, back);
 };
 function buildHair(look) {
-  const k = new Kit({ ao: false }), h = look.hair, c = h.c, tip = h.tip || shade(c, -.03), st = h.s, o = { m: 'hair' }, T = { m: 'hair', top: c };
+  const k = new Kit({ ao: false }), h = look.hair, c = h.c, tip = h.tip || shade(c, -.03), st = h.s, o = { m: st === 'curl' ? 'curl' : 'hair' }, T = { m: 'hair', top: c };
   const kind = { bob: 'full', long: 'part', pony: 'swept', pig: 'full', bun: 'swept', curl: 'swept', short: 'swept', braid: 'part' }[st];
   k.add(hairCap(bangs(st === 'short' ? 'swept' : kind)), st === 'curl' ? c : c, 0, 0, 0, o);
   const strand = (pts, r, col = tip) => { const g = taper(pts, r, { seg: 18, sides: 14, flat: .8 }); k.add(g, col, 0, 0, 0, T); };
@@ -130,7 +130,7 @@ export function buildOutfit(o, skin, tex) {
   if (o.s === 'dress') { cloth(skirt([...bod.slice(0), [.24, .42, .3], [.33, .3, .8], [.385, .22, 1]], 10, .06), [4, 1.7]); k.add(torus(.2, .032, TAU, 28), trim, 0, .51, 0, { rx: PI / 2 }); k.add(symGeo('bow', .09, .4, .2), trim, 0, .51, .22, { m: 'gloss' }); hem(k, .385, .22, trim, 22); collar(); }
   if (o.s === 'gown') { cloth(skirt([...bod, [.3, .42, .3], [.42, .27, .8], [.5, .12, 1], [.53, .04, 1]], 12, .06), [5, 2]); k.add(skirt([[.2, .5], [.3, .44, .3], [.4, .33, 1]], 14, .08), trim); k.add(torus(.2, .035, TAU, 28), P.yellow, 0, .51, 0, { rx: PI / 2, m: 'gold' }); k.add(symGeo('heart', .06, .5, .2), P.rose, 0, .52, .22, { m: 'gloss' }); hem(k, .53, .05, trim, 30); k.add(torus(.13, .035, TAU, 24), P.yellow, 0, .78, 0, { rx: PI / 2, m: 'gold' }); }
   if (o.s === 'tutu') { cloth(skirt(bod, 0, 0), [3, .8]); for (let i = 0; i < 3; i++) { const g = skirt([[.17, .52 - i * .015], [.33 + i * .03, .5 - i * .045, .6], [.45 + i * .015, .43 - i * .065, 1]], 16 + i, .07); i ? k.add(g, i === 1 ? '#fff' : shade(c, .08)) : cloth(g, [6, .9]); const b = g.clone(); b.index.array.reverse(); const n = b.attributes.normal; for (let q = 0; q < n.array.length; q++) n.array[q] *= -1; k.add(b, '#fff', 0, -.004, 0); } k.add(torus(.195, .03, TAU, 28), trim, 0, .52, 0, { rx: PI / 2 }); sleeve = 'strap'; }
-  if (o.s === 'skirt') { cloth(skirt([...bod, [.2, .47]], 0, 0), [3, .9]); k.add(skirt([[.2, .5], [.27, .4, .5], [.36, .27, 1]], 14, .09), t2); k.add(torus(.2, .032, TAU, 28), trim, 0, .5, 0, { rx: PI / 2 }); collar(); sleeve = 'tee'; }
+  if (o.s === 'skirt') { cloth(skirt([...bod, [.2, .47]], 0, 0), [3, .9]); const sk = skirt([[.2, .5], [.27, .4, .4], [.345, .3, .9], [.36, .265, 1]], 11, .07, 110); k.add(sk, t2); k.add(lining(sk), shade(t2, -.12)); k.add(torus(.2, .032, TAU, 28), trim, 0, .5, 0, { rx: PI / 2 }); collar(); sleeve = 'tee'; }
   if (o.s === 'pants') { cloth(skirt([...bod, [.215, .42]], 0, 0), [3, 1]); k.add(skirt([[.2, .47], [.215, .4], [.2, .32], [.08, .28], [.001, .28]]), t2); legs = t2; collar(); sleeve = 'tee'; }
   if (o.s === 'coat') { cloth(skirt([...bod, [.23, .42], [.29, .28], [.31, .22]], 0, 0), [4, 1.6]); for (let i = 0; i < 3; i++) k.add(ball(.03, 10), P.yellow, 0, .7 - i * .14, .2 + i * .022, { m: 'gloss' }); k.add(torus(.15, .06, TAU, 24), trim, 0, .78, 0, { rx: PI / 2 }); hem(k, .31, .23, trim, 18); sleeve = 'long'; }
   body.add(k.build()); return { body, legs, sleeve, mat, cloth, trim };

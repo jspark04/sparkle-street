@@ -31,6 +31,6 @@ Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch 
 
 ## Code
 
-`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the three main screens; `models.js` and `character.js` build the 3D models; `store.js` saves.
+`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the three main screens; `models.js` and `character.js` build the 3D models; `store.js` saves. `music.js` holds the tunes and instruments.
 
 Third-party: [three.js](https://threejs.org) (MIT) and the Fredoka font (OFL); licences are in `vendor/`.
