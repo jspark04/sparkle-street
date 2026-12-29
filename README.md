@@ -37,7 +37,7 @@ The town is saved on each device separately. Clearing the browser's website data
 
 ## Updating
 
-Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch the new files. If you add a file, list it in `FILES` there. There are two ways to fetch the newest version on demand: the round arrow button on the title screen, and the **update** card in her own menu (tap her picture, top left). The number on them is the version on the device. A pink ring pulses around her picture when a newer version is ready. Saved games are kept.
+Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch the new files. If you add a file, list it in `FILES` there. There are two ways to fetch the newest version on demand: the round arrow button on the title screen, and the **update** card in her own menu (tap her picture, top left). They show the version on the device ("ver 10"). A pink ring pulses around her picture when a newer version is ready. Saved games are kept.
 
 On an iPad home-screen app, do not delete the icon to force an update: that also deletes the saved games.
 
