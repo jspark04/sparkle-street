@@ -14,6 +14,7 @@ const SVG = {
   s0: [0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.500" rx="3.600" ry="4.600" fill="#ff9cc2" transform="rotate(${a} 12 12)"/>`).join('') + '<circle cx="12" cy="12" r="2.800" fill="#ffd95e"/>',
   s1: '<path d="M12 21V11" stroke="#a86f49" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="8.500" r="6.500" fill="#7fd68a"/><circle cx="7.500" cy="11.500" r="4" fill="#8fe09a"/><circle cx="16.500" cy="11.500" r="4" fill="#6fcb7c"/>',
   s2: '<path d="M12 2l2.500 4 3.500-1-.5 4 4 1-3 3.500 1 3.500-5-.5L12 22l-2.500-5.500-5 .5 1-3.500L2.500 10l4-1L6 5l3.500 1z" fill="#ff9d4d"/>', s3: p('M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500', 'none', 2.2).replace(/currentColor/g, '#6db8f5'),
+  next: p('M9.500 4.500 17 12l-7.500 7.500', 'none', 4), plus: p('M12 5v14M5 12h14', 'none', 4),
   play: '<path d="M6 3.500v17a1.500 1.500 0 0 0 2.300 1.200l13-8.500a1.500 1.500 0 0 0 0-2.400l-13-8.500A1.500 1.500 0 0 0 6 3.500z" fill="currentColor"/>', none: p('M5 5l14 14M19 5 5 19', 'none', 3.6),
   hand: '<path d="M9 12V4.500a1.900 1.900 0 0 1 3.800 0V10l5 1.200c1.500.4 2.200 1.600 2 3l-.8 4.600a3.500 3.500 0 0 1-3.400 2.900h-3.800c-1.100 0-2-.5-2.700-1.400L5 15.500c-1.300-1.800.8-3.700 2.400-2.400z" fill="#ffe0c8" stroke="#6a4a78" stroke-width="1.500" stroke-linejoin="round"/>',
 };

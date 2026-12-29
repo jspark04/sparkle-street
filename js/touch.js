@@ -3,7 +3,7 @@
 const down = new Map(); let fired = -1e9;
 const near = (b, e, m) => { const r = b.getBoundingClientRect(); return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
 addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') return; if (e.isPrimary) down.clear(); const b = e.target.closest?.('button'); if (b && !b.dataset.native) down.set(e.pointerId, b);
+  if (e.pointerType === 'mouse') return; if (e.isPrimary) down.clear(); const b = e.target.closest?.('button'); if (b && !e.target.closest('[data-native]')) down.set(e.pointerId, b);
 }, true);
 addEventListener('pointercancel', e => down.delete(e.pointerId), true); // the finger was scrolling
 addEventListener('pointerup', e => {

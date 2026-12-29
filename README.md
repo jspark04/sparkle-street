@@ -2,11 +2,14 @@
 
 A pastel 3D toy town for young children to dress up, paint, draw and decorate. Made for touch and pen; no reading needed. It runs in the browser, installs like an app and works offline.
 
+- **Me** – make your own character, pick a pet that follows you, and walk around with the thumb stick
+- **My land** – a building site to turn into your own house, garden, pool and playground
 - **Shop** – dress the townsfolk: outfits, fabrics, colours, hats, glasses, wings, shoes
 - **Salon** – hair, and makeup painted straight onto the face
 - **Art** – free drawing and colouring pages that hang in town, fabric you can wear, shop signs, and pets that come alive
 - **Build** – houses, trees, food, beach things and animals, bought with hearts
 - Four seasons, day and night
+- Four saved games per device
 
 ## Run it
 
@@ -31,6 +34,6 @@ Raise `VERSION` in `sw.js` whenever any file changes, so installed copies fetch 
 
 ## Code
 
-`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the three main screens; `models.js` and `character.js` build the 3D models; `store.js` saves. `music.js` holds the tunes and instruments.
+`js/main.js` starts the game and switches between screens. `town.js`, `shop.js` and `studio.js` are the main screens; `models.js` and `character.js` build the 3D models; `home.js` holds her house, the building site and her pet, and `maker.js` is where they are designed. `store.js` saves. `music.js` holds the tunes and instruments.
 
 Third-party: [three.js](https://threejs.org) (MIT) and the Fredoka font (OFL); licences are in `vendor/`.
