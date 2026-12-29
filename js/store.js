@@ -21,7 +21,7 @@ const fresh = () => ({
     bea: { n: 'Bea', look: newLook({ skin: S[4], eye: '#8a5a44', hair: { s: 'bun', c: H[0], tip: null }, outfit: { s: 'tutu', c: C[0], p: 'plain', c2: C[6] }, shoe: { s: 'shoe', c: C[0] } }) },
   },
   items: [['house', -16, 7], ['blue', 16, 6], ['tree', -20, 4], ['tree', -13, 12], ['bush', -8, 5], ['rose', -7, 9], ['rose', 7, 9], ['rose', 7, 5], ['lamp', -5, 3.9], ['lamp', 5, 3.9], ['bench', -8, 12], ['tree', 9, 12], ['sun', 17, 12], ['palm', 20, 9], ['palm', 13, 14], ['dog', -9, 7], ['cat', 8, 7], ['mush', -18, 11], ['bush', 20, 3]].map(([t, x, z], i) => ({ id: i + 1, t, x, z })),
-  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0, rooms: null, treats: 0, garden: null, shells: 0,
+  art: [], signs: {}, cloth: [], prints: [], room: null, pals: [], asks: [], land: {}, house: null, pet: null, made: 0, rooms: null, treats: 0, garden: null, shells: 0, bag: {},
 });
 export let state = fresh();
 export const img = new Map();   // id -> HTMLImageElement
@@ -31,7 +31,7 @@ const open = () => new Promise(r => { const t = setTimeout(() => r(null), 4000);
 const tx = async mode => { for (let i = 0; i < 2; i++) { db ||= await open(); if (!db) return null; try { return db.transaction('img', mode); } catch { db = null; } } return null; }; // the tablet may have closed the store while the game slept
 const toImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 export async function load(i = +read(LAST) || 0) { // each player has their own town
-  if (timer) flush(); slot = clamp(i, 0, SLOTS - 1); state = fresh(); img.clear(); try { localStorage.setItem(LAST, slot); const s = JSON.parse(read(key(slot))); if (s?.v === 1) { const f = fresh(); state = { ...f, ...s, folk: { ...f.folk, ...s.folk } }; } } catch { /* first visit */ }
+  if (timer) flush(); slot = clamp(i, 0, SLOTS - 1); state = fresh(); img.clear(); try { localStorage.setItem(LAST, slot); const s = JSON.parse(read(key(slot))); if (s?.v === 1) { const f = fresh(); state = { ...f, ...s, folk: { ...f.folk, ...s.folk } }; if (!s.bag && s.shells) state.bag = { shell: Math.min(12, Math.ceil(s.shells * 2 / 3)), starfish: Math.min(6, Math.floor(s.shells / 3)) }; } } catch { /* first visit */ }
   navigator.storage?.persist?.().catch(() => {}); forget(); const t = await tx('readonly'), me = slot;
   whole = !!t && await new Promise(res => { const q = t.objectStore('img').openCursor(), jobs = []; q.onsuccess = () => { const c = q.result; if (c) { const id = mineOf(c.key, me); if (id) jobs.push(toImg(c.value).then(i => i && slot === me && img.set(id, i))); c.continue(); } else Promise.all(jobs).then(() => res(true)); }; q.onerror = t.onabort = () => res(false); setTimeout(() => res(false), 15000); });
   lost = null; if (!whole) { lost = { signs: { ...state.signs } }; for (const k of LISTS) lost[k] = (state[k] || []).filter(id => !img.has(id)); } // pictures that could not be read this time stay in the save

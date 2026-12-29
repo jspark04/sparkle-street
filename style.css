@@ -101,3 +101,8 @@ i[data-i]{display:block;width:100%;height:100%}i svg{display:block;width:100%;he
 @keyframes updspin{to{transform:rotate(360deg)}}@keyframes pulse{to{transform:scale(1.25)}}
 .sel{gap:calc(var(--s)*.5)}#bPaint{padding:calc(var(--s)*.05)}
 #upd{top:auto;bottom:calc(var(--b) + 26px)}
+#bBag{position:relative;padding:calc(var(--s)*.1)}#bBag b{position:absolute;right:-14%;top:-14%;min-width:calc(var(--s)*.42);height:calc(var(--s)*.42);padding:0 .3em;border-radius:99px;background:#ff6fa3;color:#fff;font-size:calc(var(--s)*.27);line-height:calc(var(--s)*.42);text-align:center;box-shadow:0 2px 0 #e0508a;border:2px solid #fff;box-sizing:content-box}#bBag.bump{animation:bagbump .45s}
+@keyframes bagbump{30%{transform:scale(1.3) rotate(-8deg)}60%{transform:scale(.92) rotate(5deg)}}
+.fly{position:fixed;left:0;top:0;width:calc(var(--s)*1.25);height:calc(var(--s)*1.25);object-fit:contain;pointer-events:none;z-index:60;filter:drop-shadow(0 4px 6px rgba(150,80,140,.35))}
+.card em{position:absolute;right:-5%;top:-5%;min-width:1.9em;height:1.9em;padding:0 .35em;border-radius:99px;background:#ff6fa3;color:#fff;font-style:normal;font-size:clamp(15px,3.4vmin,26px);line-height:1.9em;text-align:center;border:3px solid #fff;box-shadow:0 3px 0 #e0508a;box-sizing:content-box}
+@media (max-width:480px){#bBag{position:absolute;left:calc(var(--s)*.06);top:calc(100% + var(--g))}}

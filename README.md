@@ -4,7 +4,8 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 
 - **Me** – make your own character, pick a pet that follows you, and walk around with the thumb stick
 - **A big town** – shops in the middle, a market street with a café, a park with a playground, a beach, a farm with a garden, and a picture map to hop between them
-- **Play** – walk up to a thing and she uses it: swings, slides, benches, pools, and more
+- **Play** – walk up to a thing and she uses it: swings, slides, a seesaw her pet rides too, benches, pools, and more
+- **Her bag** – shells, starfish and garden crops fly into her bag; she can set them out as decorations or give them to friends who ask
 - **My land** – a building site with builder bears: design your house and watch it go up, then clear eight plots and choose what goes on each
 - **My house** – go inside: add up to eight rooms, with furniture, toys, wallpaper and floors, and your own drawings framed on the wall; the house grows on the outside too
 - **Café** – make cakes, cupcakes and ice cream for yourself or a hungry friend
