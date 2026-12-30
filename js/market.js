@@ -19,15 +19,15 @@ function beadsOn(code) { const o = new THREE.Group(), n = one(neckKit, 'my:' + c
 export function goodOf(k) {
   if (BASIC[k]) return { k, n: 99, own: 0, ...BASIC[k] }; if (FINDS.includes(k)) { const n = state.bag?.[k] || 0; return n > 0 ? { k, n, own: 0, w: ITEMS[k].w, h: 2, pic: () => itemThumb(k), make: () => ITEMS[k].b() } : null; }
   const i = k.indexOf(':'), a = k.slice(0, i), b = k.slice(i + 1);
-  if (a === 'cake') { const c = (state.cakes || []).find(c => c.i === b); return c ? { k, n: 99, own: 1, w: TREATW[c.s.k] || 'cake', h: 2, pic: () => thumb('g-' + k, () => treat(c.s), { rx: .22 }), make: () => treat(c.s) } : null; }
+  if (a === 'cake') { const c = (state.cakes || []).find(c => c.i === b); return c ? { k, n: 99, own: 1, w: TREATW[c.s.k] || 'cake', h: 2, pic: () => thumb('g-' + JSON.stringify(c.s), () => treat(c.s), { rx: .22 }), make: () => treat(c.s) } : null; }
   if (a === 'neck') return (state.crafts || []).includes(b) ? { k, n: 99, own: 1, w: 'beads', h: 2, pic: () => thumb('neckmy:' + b, () => one(neckKit, 'my:' + b), { zoom: 1.12 }), make: () => beadsOn(b) } : null;
   if (a === 'art') { const im = img.get(b); return im && state.art.includes(b) ? { k, n: 99, own: 1, w: 'art', h: 2, pic: () => im.src, make: () => framed(im) } : null; }
   return null;
 }
-export const allGoods = () => [...(state.cakes || []).map(c => 'cake:' + c.i), ...(state.crafts || []).slice(0, 8).map(c => 'neck:' + c), ...state.art.slice(0, 8).map(a => 'art:' + a), ...FINDS, 'juice', 'cookie'].map(goodOf).filter(Boolean);
+export const allGoods = () => [...new Set([...(state.cakes || []).map(c => 'cake:' + c.i), ...(state.crafts || []).slice(0, 8).map(c => 'neck:' + c), ...state.art.slice(0, 8).map(a => 'art:' + a), ...FINDS, 'juice', 'cookie', ...(state.shelf || [])])].map(goodOf).filter(Boolean); // what is on the shelf is always in the list, however old
 const onShelf = () => state.shelf ||= [...(state.crafts || []).slice(0, 2).map(c => 'neck:' + c), 'juice', 'cookie'];
-export const shelf = () => { const l = onShelf().map(goodOf).filter(Boolean); if (!l.length) { state.shelf.push('juice'); l.push(goodOf('juice')); } return l; }; // never an empty shop
-export function shelve(k) { const s = onShelf(); if (!s.includes(k) && goodOf(k) && shelf().length < SHELF) { s.unshift(k); save(); return true; } return false; } // a new thing she made goes straight on her shelf, if there is room
+export const shelf = () => { let l = onShelf().map(goodOf).filter(Boolean); if (l.length > SHELF) { const out = l.slice(SHELF).map(g => g.k); state.shelf = state.shelf.filter(k => !out.includes(k)); l = l.slice(0, SHELF); } if (!l.length) { state.shelf.push('juice'); l.push(goodOf('juice')); } return l; }; // never an empty shop
+export function shelve(k) { const s = state.shelf = onShelf().filter(x => goodOf(x)); if (!s.includes(k) && goodOf(k) && s.length < SHELF) { s.unshift(k); save(); return true; } return false; } // a new thing she made goes straight on her shelf, if there is room
 // how her shop looks is hers to choose
 export const AWNING = ['#ff9fbf', '#ffb37a', '#ffd35c', '#8fdcae', '#8fcbff', '#b79cff', '#ff7f9f', '#7fd8d0'], COUNTER = ['#fff6ea', '#ffe1ec', '#e2f1ff', '#e3f7e8', '#fff3c4', '#efe4ff'], TOPPERS = ['heart', 'star', 'bow', 'flower', 'cup', 'crown'], GARLANDS = ['hearts', 'stars', 'flags', 'lights'];
 export const stallSpec = () => { const s = { a: 0, c: 0, t: 'heart', g: 'hearts', ...(state.stall || {}) }; s.a = AWNING[s.a] ? s.a : 0; s.c = COUNTER[s.c] ? s.c : 0; if (!TOPPERS.includes(s.t)) s.t = 'heart'; if (!GARLANDS.includes(s.g)) s.g = 'hearts'; return s; };
@@ -53,7 +53,7 @@ function starPost() { const k = new Kit(); k.add(cyl(.34, .4, .16, .06, 20), '#f
 const single = (geo, c, o = {}) => { const k = new Kit({ ao: false }); k.add(geo, c, 0, 0, 0, o); return k.build(); };
 const giftBox = () => { const k = new Kit({ ao: false }); k.add(rbox(.6, .46, .6, .06), P.pink, 0, .23, 0); k.add(rbox(.66, .14, .66, .05), P.rose, 0, .5, 0); k.add(rbox(.12, .62, .64, .02), P.yellow, 0, .3, 0); k.add(rbox(.64, .62, .12, .02), P.yellow, 0, .3, 0); k.add(symGeo('bow', .22, .4, .2), P.yellow, 0, .66, 0, { m: 'gloss' }); return k.build(); }, giftPic = () => thumb('g-gift', giftBox, { ry: -.5, rx: .3 });
 export const topPic = t => thumb('tp-' + t, () => { const k = new Kit({ ao: false }); topper(k, t); return k.build(); }, { ry: -.25, rx: .1 }), garPic = g => thumb('gl-' + g, () => { const k = new Kit({ ao: false }); for (let i = 0; i < 3; i++) garland(k, g, i, (i - 1) * .21, i === 1 ? -.05 : 0, 0); return k.build(); }, { ry: 0, rx: .05 }), shelfPic = () => thumb('g-shelf', () => { const k = new Kit({ ao: false }); k.add(rbox(1.3, .08, .44, .03), '#ffd9e6', 0, 0, 0); const g = k.build(), j = juice(), c = cookie(); j.position.set(-.36, .04, 0); c.position.set(.3, .04, 0); c.rotation.x = .9; c.position.y = .22; g.add(j, c); return g; }, { ry: -.3, rx: .2 });
-export const stallPic = () => thumb('p-stall', () => stallModel(), { ry: -.3, rx: .12, zoom: 1.15 }), showPic = () => thumb('p-show', starPost, { ry: -.2, rx: .05 });
+export const stallPic = () => thumb('p-stall', () => { const m = stallModel(); m.userData.free = () => dispose(m); return m; }, { ry: -.3, rx: .12, zoom: 1.15 }), showPic = () => thumb('p-show', starPost, { ry: -.2, rx: .05 });
 
 export function market(pl) {
   const T = pl.town, [sx, sz] = STALL, me = () => T.people.me, name = q => state.folk[q.id]?.n || 'She', free = q => !q.me && !q.ask && !q.script;
@@ -70,7 +70,7 @@ export function market(pl) {
   const S = { c: null, ph: '', t: 0, want: null, n: 0 }, spot = [sx + 2.05, sz + .75], off = [[sx + 3.4, sz + 3.3], [sx + 7.5, sz + 4.2]], BY = sz - .32;
   const next = () => { const c = Object.values(T.people).filter(free); if (!c.length) return; const q = pick(c), o = q.o.position; q.script = 'stall'; q.path = []; T.drop(q); if (Math.hypot(o.x - spot[0], o.z - spot[1]) > 11) { const [x, z] = off[1]; o.set(x + rnd(-1, 1), 0, z + rnd(-.5, .5)); popIn(q.o); } S.c = q; S.ph = 'come'; S.leg = 0; S.way = [...(T.route(o, spot) || [off[0]]), spot]; };
   const sell = { reach: 4.2, at: () => [sx + .2, sz + 1.8], act: () => [stallPic(), 'shop'],
-    start: q => { q.o.position.set(sx, 0, BY); q.o.rotation.y = 0; q.p.act = 'idle'; q.p.expr = 'joy'; S.c = null; S.t = .7; S.n = 0; const m = T.mine; if (m && !m.held) { m.held = S.pet = 1; m.path = []; m.o.position.set(sx - 2.05, 0, sz + .75); m.o.rotation.set(0, .45, 0); popIn(m.o); } bounce(st, .05); play('spark'); T.onPlace?.('stall'); },
+    start: q => { q.o.position.set(sx, 0, BY); q.o.rotation.y = 0; q.p.act = 'idle'; q.p.expr = 'joy'; S.c = null; S.t = .7; S.n = 0; lay(); const m = T.mine; if (m && !m.held) { m.held = S.pet = 1; m.path = []; m.o.position.set(sx - 2.05, 0, sz + .75); m.o.rotation.set(0, .45, 0); popIn(m.o); } bounce(st, .05); play('spark'); T.onPlace?.('stall'); },
     tick: (dt, q) => {
       q.o.position.set(sx, 0, BY); const c = S.c; turn(q, c && S.ph !== 'come' ? Math.atan2(c.o.position.x - sx, c.o.position.z - BY) * .5 : 0, dt, 5); if (!(q.p.actT > 0)) q.p.act = 'idle';
       if (!c) { if ((S.t -= dt) < 0) { S.t = 1; next(); } return; } const o = c.o.position;
@@ -83,15 +83,15 @@ export function market(pl) {
     stop: () => { letGo(S.c); S.c = null; S.want = null; if (S.pet && T.mine) { T.mine.held = 0; T.trail.length = 0; } S.pet = 0; return [sx + .2, sz + 1.8]; } };
   pl.ent(st, [3, 3.6, 2.2], 1.8, () => { bounce(st, .04); play('spark'); }, sell);
   const a = w => w === 'beads' || w === 'juice' || w === 'art' ? '' : /^[aeiou]/.test(w) ? 'an ' : 'a ', hop = k => { const h = disp.children.find(h => h.userData.k === k); if (h) bounce(h, .3); };
-  T.stall = { shelf, all: allGoods, has: k => onShelf().includes(k) && !!goodOf(k), want: () => S.ph === 'ask' ? S.want : null, sold: () => S.n, spec: stallSpec, lay,
+  T.stall = { hop, shelf, all: allGoods, has: k => onShelf().includes(k) && !!goodOf(k), want: () => S.ph === 'ask' ? S.want : null, sold: () => S.n, spec: stallSpec, lay,
     toggle(k) { // she puts a thing on her shelf, or takes it off
-      const s = onShelf(), i = s.indexOf(k); if (i >= 0) { if (shelf().length < 2) return 'last'; if (S.ph === 'ask' && S.want === k) return 'wanted'; s.splice(i, 1); save(); lay(); return 'off'; }
-      if (!goodOf(k)) return null; if (shelf().length >= SHELF) return 'full'; state.shelf = s.filter(x => goodOf(x)); state.shelf.push(k); save(); lay(); hop(k); T.onStick?.('shelf'); return 'on';
+      shelf(); const s = onShelf(), i = s.indexOf(k); if (i >= 0) { if (shelf().length < 2) return 'last'; if (S.ph === 'ask' && S.want === k) return 'wanted'; s.splice(i, 1); save(); lay(); return 'off'; }
+      if (!goodOf(k)) return null; if (shelf().length >= SHELF) return 'full'; state.shelf = s.filter(x => goodOf(x)); state.shelf.push(k); save(); lay(); hop(k); if (goodOf(k).own) T.onStick?.('shelf'); return 'on';
     },
     set(part, v) { state.stall = { ...stallSpec(), [part]: v }; save(); redo(); bounce(st, .06); pl.fx(st.position, part === 't' ? 3.9 : 1.6, 14, ['star', 'spark', 'heart'], 190); T.onStick?.('myshop'); },
     give(k) { // she hands something over: what was asked for, or her own pick when the friend said "you choose"
       const c = S.c, g = goodOf(k); if (!c || S.ph !== 'ask' || !g) return null; const any = S.want === '?'; if (!any && k !== S.want) { const w = goodOf(S.want); play('no'); c.p.wave(.8); if (w) say(`${name(c)} wants ${a(w.w)}${w.w}.`); T.onStall?.(S.want, true); return false; }
-      if (FINDS.includes(k) && state.bag?.[k] > 0) state.bag[k]--; save(); S.n++; S.ph = 'happy'; S.t = 1.7; S.want = null; T.drop(c); c.p.cheer(1.7); c.p.expr = 'joy'; me().p.cheer(1.2); bounce(st, .05); hop(k); play('yay'); const s = pl.fx(c.o.position, 1.3, 16, ['heart', 'star', 'spark'], 200); giveHearts(g.h + (any ? 1 : 0), s.x, s.y); T.onStick?.('shop'); if (!goodOf(k)) lay();
+      if (FINDS.includes(k) && state.bag?.[k] > 0) { state.bag[k]--; if (!state.bag[k]) state.shelf = onShelf().filter(x => x !== k); } save(); S.n++; S.ph = 'happy'; S.t = 1.7; S.want = null; T.drop(c); c.p.cheer(1.7); c.p.expr = 'joy'; me().p.cheer(1.2); bounce(st, .05); hop(k); play('yay'); const s = pl.fx(c.o.position, 1.3, 16, ['heart', 'star', 'spark'], 200); giveHearts(g.h + (any ? 1 : 0), s.x, s.y); T.onStick?.('shop'); if (!goodOf(k)) lay();
       if (any) setTimeout(() => say(pick(['I love it! Thank you!', 'Oh, just what I wanted!', 'You always know!'])), 500); else if (S.n % 4 === 0) setTimeout(() => say(pick(['What a good shop!', 'Everybody loves your shop!', 'You are so kind!'])), 900); return true;
     } };
 

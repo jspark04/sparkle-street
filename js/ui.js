@@ -48,7 +48,7 @@ export const iconThumb = id => thumb('u-' + id, () => ICON[id](), { rx: .15, ry:
 // ---------- building blocks ----------
 export function btn(cls, html, fn, label) { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', e => { play('tap'); fn(b, e); }); return b; }
 export const im = src => `<img src="${src}" alt="" draggable="false">`;
-export function hearts() { for (const s of ['#hearts b', '#hearts2 b', '#hearts3 b']) $(s).textContent = state.hearts; }
+export function hearts() { for (const s of ['#hearts b', '#hearts2 b', '#hearts3 b', '#hearts4 b']) $(s).textContent = state.hearts; }
 let wt; export function word(w, speak = w) { const e = $('#word'), c = ['#ff7fae', '#ff9d4d', '#e0ae1f', '#5cc583', '#4fabf0', '#9a7cf5']; e.innerHTML = ''; [...w].forEach((l, i) => { const s = document.createElement('span'); s.textContent = l; s.style.color = c[i % 6]; e.append(s); }); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); if (speak) say(speak); }
 export const pointAt = (x, y) => { const h = $('#hand'); if (x === undefined) { h.hidden = true; return; } h.hidden = false; h.style.left = x + 'px'; h.style.top = y + 'px'; };
 

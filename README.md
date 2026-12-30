@@ -8,7 +8,7 @@ A pastel 3D toy town for young children to dress up, paint, draw and decorate. M
 - **At home** – walk up to furniture and a button lets her sit, sleep, bathe, ride or play; an easel indoors can be drawn on, and so can the sign by her front door
 - **Ride** – a scooter, a bike and a unicorn get her around town faster; she hops off by herself to use things
 - **Photos** – a camera button frames the town; she picks a pose, takes the picture, can draw on it, and it joins her art to hang at home
-- **Sticker book** – 51 stickers for things to do, make and find, with a spoken hint for each one still to get
+- **Sticker book** – 60 stickers for things to do, make and find, with a spoken hint for each one still to get
 - **Bead necklaces** – at the art house she threads beads on a string, and wears what she made (friends can wear it too)
 - **Her own shop** – a market stall by the café (it has its own card on the map). It is hers to run: she chooses what goes on the counter (the cakes she made at the café, her bead necklaces, her drawings in a frame, the shells and vegetables she found), paints the shop (roof, counter, a topper, the trim) and draws its sign. Friends come and ask for something from her counter, or say "you choose" and love whatever she picks
 - **Fashion show** – tap the gold star by the dress shop: a carpet rolls out, friends gather, music plays, and she walks and poses
