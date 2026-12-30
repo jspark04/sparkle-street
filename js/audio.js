@@ -43,6 +43,8 @@ const ding = (i, n, t, len, v) => little ? little.note(t, i, n, len, v) : tone(n
 export const sfx = {
   tap: t => ding('marimba', 79, t, .2, .5),
   pop: t => { ding('marimba', 72, t, .2, .6); ding('marimba', 79, t + .06, .2, .6); noise(t, .04, 2400, .04); },
+  boom: t => { tone(50, t, .45, { v: .2, to: 31, harm: 1 }); noise(t, .5, 700, .13, .7, 160); for (let i = 0; i < 5; i++) noise(t + .1 + i * .07 + rnd(.03), .05, rnd(3800, 6400), .022, 1.5); },
+  magic: t => { [72, 76, 79, 84, 88, 91, 96, 100].forEach((n, i) => ding('box', n, t + i * .045, .7, .5)); ding('marimba', 84, t + .4, .9, .5); },
   boing: t => { tone(55, t, .16, { v: .2, to: 72, harm: 1 }); tone(72, t + .13, .2, { v: .12, to: 60 }); },
   spark: t => [84, 86, 88, 91, 96].forEach((n, i) => ding('box', n, t + i * .055, .5, .55 + i * .07)),
   heart: t => { ding('box', 84, t, .3, .7); ding('box', 91, t + .09, .6, .8); },

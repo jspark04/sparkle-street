@@ -11,6 +11,7 @@ import { craftPic } from './craft.js';
 import { sandPic } from './sand.js';
 import { stallPic, showPic, shelfPic, topPic } from './market.js';
 import { woodsPic, logPic } from './nature.js';
+import { wandModel, secretModel } from './party.js';
 
 const I = k => () => itemThumb(k), U = k => () => iconThumb(k), sv = (n, c = '#ff6fa3') => () => 'data:image/svg+xml,' + encodeURIComponent(svg(n).replace('<svg', `<svg xmlns="http://www.w3.org/2000/svg" color="${c}"`));
 const num = (n, c) => () => { const cv = canvas(160), g = cv.getContext('2d'); g.translate(80, 84); g.scale(6, 6); g.fillStyle = c; g.fill(new Path2D('M0 10C-15 0 -8 -9 -2.800 -6.800 -1 -6 0 -4 0 -4s1 -2 2.800 -2.800C8 -9 15 0 0 10z')); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.font = '700 64px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 80, 78); return cv.toDataURL(); };
@@ -31,21 +32,23 @@ export const STICKERS = [
   ['night', 'night', sv('moon'), 'Make it night!'], ['snow', 'snow', sv('s3'), 'Make it winter!'], ['map', 'map', sv('map'), 'Hop to a place with the map!'],
 ].map(([k, w, pic, hint]) => ({ k, w: w || ITEMS[k]?.w || k, pic, hint }));
 const BY = Object.fromEntries(STICKERS.map(s => [s.k, s])), got = () => STICKERS.filter(s => state.stickers?.[s.k]).length;
-const derive = () => { const d = state.done || 0, r = []; if (state.house) r.push('house'); if (state.rooms?.length > 1) r.push('room'); if (state.pet) r.push('pet'); if (d >= 1) r.push('help1'); if (d >= 5) r.push('help5'); if (d >= 15) r.push('help15'); if (RIDES[state.ride]) r.push(state.ride); for (const k in state.bag || {}) if (state.bag[k] > 0 && BY[k]) r.push(k); return r; };
+const derive = () => { const d = state.done || 0, r = []; if (state.house) r.push('house'); if (state.rooms?.length > 1) r.push('room'); if (state.pet) r.push('pet'); if (d >= 1) r.push('help1'); if (d >= 5) r.push('help5'); if (d >= 15) r.push('help15'); if (RIDES[state.ride]) r.push(state.ride); if (state.stall || state.signs?.stall) r.push('myshop'); for (const k in state.bag || {}) if (state.bag[k] > 0 && BY[k]) r.push(k); return r; };
 
-let can = () => false, queue = [], busy = false, told = false;
+let can = () => false, onAll, queue = [], busy = false, told = false;
 export function bookUI(bump) { const b = $('#bBook'); if (!b.firstChild) b.innerHTML = im(thumb('u-book', bookModel, { ry: -.5, rx: .25 })) + '<b></b>'; b.lastChild.textContent = got(); if (bump) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
-export function initBook(o) { can = o.can; }
+export function initBook(o) { can = o.can; onAll = o.onAll; }
+export const all = () => got() >= STICKERS.length;
 export function bookLoad() { if (!state.stickers) { state.stickers = {}; for (const k of derive()) state.stickers[k] = 1; } queue = (state.stkQ || []).filter(k => BY[k] && state.stickers[k]); state.stkPaid ??= Math.floor((got() - queue.length) / 5) * 5; told = false; bookUI(); } // an old saved game gets the stickers it has plainly earned, without a parade
 export function stick(k) { if (!BY[k] || !state.stickers || state.stickers[k]) return; state.stickers[k] = 1; queue.push(k); state.stkQ = [...queue]; save(); showNext(); }
 export function showNext() { // one at a time, and only while she is out in town to see it
-  if (state.stickers) for (const k of derive()) if (!state.stickers[k]) { state.stickers[k] = 1; queue.push(k); state.stkQ = [...queue]; } if (busy || !queue.length || !can()) return; busy = true; const k = queue.shift(), s = BY[k], st = state, i = new Image(); state.stkQ = [...queue]; i.className = 'stk fly2'; i.src = s.pic(); document.body.append(i);
+  if (state.stickers) for (const k of derive()) if (!state.stickers[k]) { state.stickers[k] = 1; queue.push(k); state.stkQ = [...queue]; } if (!busy && !queue.length && can() && all() && !state.wand) return onAll?.(); if (busy || !queue.length || !can()) return; busy = true; const k = queue.shift(), s = BY[k], st = state, i = new Image(); state.stkQ = [...queue]; i.className = 'stk fly2'; i.src = s.pic(); document.body.append(i);
   const b = $('#bBook').getBoundingClientRect(), cx = innerWidth / 2, cy = innerHeight * .42, z = Math.min(innerWidth, innerHeight) * .3; Object.assign(i.style, { width: z + 'px', height: z + 'px', left: cx - z / 2 + 'px', top: cy - z / 2 + 'px' }); play('yay'); sparkle(cx, cy, 34, ['star', 'heart', 'spark'], 320); const n = got() - queue.length; setTimeout(() => say(told ? s.w + '!' : 'A new sticker! ' + s.w + '!'), 150); told = true;
   i.animate([{ transform: 'scale(.1) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(6deg)', opacity: 1, offset: .22 }, { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: .32 }, { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: .72 }, { transform: `translate(${b.left + b.width / 2 - cx}px,${b.top + b.height / 2 - cy}px) scale(.16) rotate(0deg)`, opacity: .9 }], { duration: 2100, easing: 'ease-in-out' }).onfinish = () => {
     i.remove(); busy = false; if (st !== state) return; play('pop'); bookUI(true); const m = Math.floor(n / 5) * 5, big = m > (state.stkPaid || 0); if (big) { state.stkPaid = m; confetti(110); play('yay'); giveHearts(10); say(m + ' stickers! Here are ten hearts!'); } save(); setTimeout(showNext, big ? 1900 : 350); };
 }
-export function openBook(back) {
+export function openBook(back, secret) {
   const G = $('#kGrid'); G.innerHTML = ''; G.scrollTop = 0; $('#kCount b').textContent = got() + ' / ' + STICKERS.length; $('#kBack').onclick = () => { play('tap'); back(); };
   STICKERS.forEach((s, j) => { const on = !!state.stickers?.[s.k], b = btn('stk ' + (on ? 'got' : 'not'), im(s.pic()) + `<span>${on ? s.w : '?'}</span>`, () => { if (on) { say(s.w); const r = b.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 10, ['star', 'heart'], 150); play('spark'); } else say(s.hint); b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); }, on ? s.w : 'not yet'); b.style.setProperty('--rot', ((j * 37) % 11 - 5) + 'deg'); b.style.setProperty('--bg', ['#ffe3ef', '#e6f4ff', '#fff3d0', '#e2f8ec', '#efe7ff'][j % 5]); G.append(b); });
+  const w = !!state.wand, s = btn('stk secret ' + (w ? 'got' : 'wrap'), im(w ? thumb('u-wand', wandModel, { ry: -.2, rx: .1 }) : thumb('u-secret', secretModel, { ry: -.5, rx: .3 })) + `<span>${w ? 'magic' : '?'}</span>`, () => { if (w) return secret(); play('spark'); say(all() ? 'Go outside for your surprise!' : 'Find every sticker for a big surprise!'); const r = s.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 16, ['star', 'heart', 'spark'], 190); s.classList.remove('wig'); void s.offsetWidth; s.classList.add('wig'); }, w ? 'magic' : 'surprise'); s.style.setProperty('--bg', '#fff1b8'); G.append(s);
   setTimeout(() => say(got() ? 'Your sticker book! Tap a gray one to see how to get it.' : 'Your sticker book! Tap one to see how to get it.'), 500);
 }

@@ -1,0 +1,92 @@
+// The secret at the end of the sticker book: a fireworks party at the fountain, and a magic wand that is hers to keep.
+import { THREE, Kit, canvas, texture, rbox, cyl, ball, torus, symGeo, ease, rnd, pick, TAU } from './core.js';
+import { PAL as P } from './models.js';
+import { state } from './store.js';
+import { play, say, setMood, mood } from './audio.js';
+import { sparkle, confetti, word } from './ui.js';
+
+const PI = Math.PI, N = 1400, BRIGHT = ['#ff5fa2', '#ff9d3d', '#ffd83d', '#4fdc8c', '#49b8ff', '#a77bff', '#ff7fd0', '#ffffff'];
+export function wandModel() { // a striped wand with a golden star
+  const k = new Kit({ ao: false }); k.add(cyl(.045, .045, 1, .02, 12), '#fff', 0, 0, 0); for (let i = 0; i < 4; i++) k.add(cyl(.05, .05, .1, .01, 12), P.rose, 0, .08 + i * .24, 0); k.add(ball(.07, 12), P.rose, 0, 0, 0);
+  k.add(symGeo('star', .3, .1, .04), P.yellow, 0, 1.2, 0, { m: 'gloss' }); k.add(symGeo('star', .09, .05, .02), '#fff', .36, 1.5, 0, { m: 'gloss' }); k.add(symGeo('star', .07, .05, .02), '#ffb3d1', -.34, 1.02, 0, { m: 'gloss' }); k.add(symGeo('star', .06, .05, .02), '#bfe3ff', .3, .86, 0, { m: 'gloss' });
+  const g = k.build(), o = new THREE.Group(); g.rotation.z = -.5; o.add(g); return o;
+}
+export function secretModel() { // a wrapped present: what is inside?
+  const k = new Kit(); k.add(rbox(1, .8, 1, .1), '#c9a8ff', 0, .4, 0); k.add(rbox(1.08, .26, 1.08, .09), '#b48cff', 0, .86, 0); k.add(rbox(.2, 1.02, 1.1, .04), P.yellow, 0, .5, 0); k.add(rbox(1.1, 1.02, .2, .04), P.yellow, 0, .5, 0);
+  for (const s of [-1, 1]) k.add(torus(.17, .06, TAU, 16), P.yellow, s * .2, 1.14, 0, { rz: s * .5, m: 'gloss' }); k.add(ball(.09, 10), P.yellow, 0, 1.04, 0); k.add(symGeo('star', .16, .06, .02), '#fff', .36, 1.36, .1, { m: 'gloss' }); k.add(symGeo('star', .11, .06, .02), P.rose, -.4, 1.3, -.1, { m: 'gloss' }); return k.build();
+}
+function arc(R, w) { // a glowing rainbow, drawn across the sky from one end to the other
+  const o = new THREE.Group(), S = 64; ['#ff6b9d', '#ffa24d', '#ffe14d', '#6fe39a', '#5cbcff', '#b18cff'].forEach((c, i) => { const r1 = R - i * w, r0 = r1 - w, p = [], ix = []; for (let j = 0; j <= S; j++) { const a = PI - j / S * PI; p.push(Math.cos(a) * r0, Math.sin(a) * r0, 0, Math.cos(a) * r1, Math.sin(a) * r1, 0); if (j < S) ix.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9, side: THREE.DoubleSide, fog: false, toneMapped: false, depthWrite: false })); m.frustumCulled = false; o.add(m); }); o.userData.S = S; return o;
+}
+const gone = o => { o.parent?.remove(o); o.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); };
+const SHAPE = { // where the sparks of one burst fly: a ball, a ring, a heart or a star
+  ball: () => { const u = rnd(-1, 1), a = rnd(TAU), s = Math.sqrt(1 - u * u), r = rnd(.55, 1); return [s * Math.cos(a) * r, u * r, s * Math.sin(a) * r]; },
+  ring: (i, n) => { const a = i / n * TAU; return [Math.cos(a), Math.sin(a), rnd(-.06, .06)]; },
+  heart: (i, n) => { const t = i / n * TAU; return [Math.sin(t) ** 3, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 + .15, rnd(-.05, .05)]; },
+  star: (i, n) => { const u = i / n * 5, k = Math.floor(u), f = u - k, A = j => (j * 72 - 90) * PI / 180, B = j => (j * 72 - 54) * PI / 180, a = [Math.cos(A(k)), -Math.sin(A(k))], m = [Math.cos(B(k)) * .42, -Math.sin(B(k)) * .42], b = [Math.cos(A(k + 1)), -Math.sin(A(k + 1))], [p, q, g] = f < .5 ? [a, m, f * 2] : [m, b, f * 2 - 1]; return [p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g, rnd(-.05, .05)]; },
+};
+
+export class Magic {
+  constructor(T, o = {}) {
+    this.T = T; this.o = o; this.jobs = []; this.last = T.t; this.n = 0; this.spell = 0; this.st = state;
+    const c = canvas(64), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(255,255,255,.95)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const geo = new THREE.BufferGeometry(); this.pos = new Float32Array(N * 3).fill(-99); this.col = new Float32Array(N * 4); this.vel = new Float32Array(N * 3); this.life = new Float32Array(N); this.len = new Float32Array(N); this.drag = new Float32Array(N);
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(this.col, 4));
+    this.pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: .6, map: texture(c), vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false })); this.pts.frustumCulled = false; this.pts.renderOrder = 9; T.scene.add(this.pts);
+    T.anim.push(t => this.tick(t));
+  }
+  at(secs, fn) { this.jobs.push({ t: this.T.t + secs, fn }); }
+  spark(x, y, z, vx, vy, vz, c, life, drag = 1.5) { const i = this.n = (this.n + 1) % N, C = new THREE.Color(c); this.pos.set([x, y, z], i * 3); this.vel.set([vx, vy, vz], i * 3); this.col.set([C.r, C.g, C.b, 1], i * 4); this.life[i] = this.len[i] = life; this.drag[i] = drag; }
+  burst(x, y, z, kind = 'ball', size = 1) { // one firework opens in the sky
+    const two = pick(BRIGHT), one = pick(BRIGHT), n = kind === 'ball' ? 100 : 84, f = SHAPE[kind], sp = (kind === 'ball' ? 5.6 : 4.6) * size; for (let i = 0; i < n; i++) { const [a, b, c] = f(i, n); this.spark(x, y, z, a * sp, b * sp, c * sp, kind === 'ball' && i % 3 === 0 ? two : one, rnd(1.3, 1.8), kind === 'ball' ? 1.7 : 1.45); }
+    if (kind !== 'ball') for (let i = 0; i < 40; i++) { const [a, b, c] = f(i, 40); this.spark(x, y, z, a * sp * .55, b * sp * .55, c * sp * .55, two, rnd(1.2, 1.6), 1.45); }
+    for (let i = 0; i < 14; i++) { const [a, b, c] = SHAPE.ball(); this.spark(x, y, z, a * 2, b * 2, c * 2, '#ffffff', rnd(.4, .8)); } if (this.T.t - (this.bt || 0) > .09) { this.bt = this.T.t; play('boom'); }
+    if (this.o.live?.()) { const p = this.T.screen({ x, y, z }); sparkle(p.x, p.y, 5, ['star', 'spark', 'heart'], 220); }
+  }
+  rocket(x, z, y = 6.5, kind, size) { if (this.T.t - (this.wt || 0) > .2) { this.wt = this.T.t; play('whee'); } this.rockets.push({ x, z, y0: .6, y, t: 0, kind: kind || pick(['ball', 'ball', 'ring', 'heart', 'star']), size, c: pick(BRIGHT) }); }
+  show(cx, cz, n, wide = 5, gap = .42, lo = 2.4, hi = 4.8, back = 5, size) { for (let i = 0; i < n; i++) this.at(i * gap + rnd(.12), () => this.rocket(cx + rnd(-wide, wide), cz - rnd(back), rnd(lo, hi), 0, size)); } // a row of rockets, one after another
+  rockets = [];
+  tick(t) {
+    const dt = Math.min(.05, t - this.last), T = this.T; this.last = t; if (this.st !== state) this.clear(); if (dt <= 0) return; const add = T.n > .5 ? THREE.AdditiveBlending : THREE.NormalBlending, M = this.pts.material; if (M.blending !== add) { M.blending = add; M.needsUpdate = true; }
+    if (this.jobs.length) { const due = this.jobs.filter(j => j.t <= t); if (due.length) { this.jobs = this.jobs.filter(j => j.t > t); for (const j of due) j.fn(); } }
+    for (const r of this.rockets) { r.t += dt / .6; const y = r.y0 + (r.y - r.y0) * ease.out(Math.min(1, r.t)); this.spark(r.x + rnd(-.05, .05), y, r.z, rnd(-.3, .3), -1.2, rnd(-.3, .3), r.c, .45, 3); if (r.t >= 1) { r.done = 1; this.burst(r.x, r.y, r.z, r.kind, r.size); } } if (this.rockets.length) this.rockets = this.rockets.filter(r => !r.done);
+    let any = false; for (let i = 0; i < N; i++) { if (this.life[i] <= 0) continue; any = true; const l = this.life[i] -= dt, j = i * 3; if (l <= 0) { this.col[i * 4 + 3] = 0; this.pos[j + 1] = -99; continue; } const k = Math.exp(-this.drag[i] * dt); this.vel[j] *= k; this.vel[j + 1] = this.vel[j + 1] * k - 2.1 * dt; this.vel[j + 2] *= k; this.pos[j] += this.vel[j] * dt; this.pos[j + 1] += this.vel[j + 1] * dt; this.pos[j + 2] += this.vel[j + 2] * dt; const u = l / this.len[i]; this.col[i * 4 + 3] = Math.min(1, u * 1.8) * (u < .5 ? .7 + .3 * Math.sin(t * 40 + i) : 1); }
+    if (any || this.live) { this.pts.geometry.attributes.position.needsUpdate = true; this.pts.geometry.attributes.color.needsUpdate = true; } this.live = any;
+    const me = T.people.me; if (!me) return;
+    if (this.big != null) { const stop = T.going || T.hold || T.rideG || !this.o.live?.(), on = !stop && t < this.bigT; this.big = stop ? 1 : this.big + ((on ? 1.8 : 1) - this.big) * Math.min(1, dt * 5); if (!on && Math.abs(this.big - 1) < .01) { this.big = null; me.o.scale.setScalar(1); } else me.o.scale.setScalar(this.big); }
+    if (this.bow) { const b = this.bow, u = Math.min(1, (t - b.t0) / 1.6), d = Math.min(1, Math.max(0, (b.t1 - t) / .9)), n = Math.round(b.o.userData.S * (u * u * (3 - 2 * u))) * 6; for (const m of b.o.children) { m.geometry.setDrawRange(0, n); m.material.opacity = .9 * d; } if (t > b.t1) { gone(b.o); this.bow = null; } }
+    if (this.grow) { for (const f of this.grow.list) { const u = Math.min(1, Math.max(0, (t - f.t0) / .5)), d = Math.min(1, Math.max(0, (this.grow.t1 - t) / .6)); f.o.scale.setScalar(Math.max(.001, f.s * ease.back(u) * d)); } if (t > this.grow.t1) { for (const f of this.grow.list) T.scene.remove(f.o); this.grow = null; } }
+    if (this.dance) { const D = this.dance, u = (t - D.t0) / (60 / 122), b = Math.floor(u); for (const q of D.list) if (T.people[q.id] === q) q.o.position.y = Math.abs(Math.sin(u * PI)) * .22; if (b !== D.b) { D.b = b; for (const q of [...D.list, me]) if (T.people[q.id] === q && !(q.me && (T.hold || T.rideG))) { q.p.act = ['cheer', 'wave', 'cheer', 'whee'][(b + (q.me ? 0 : q.o.position.x > me.o.position.x ? 1 : 2)) % 4]; q.p.actT = .55; q.p.expr = 'joy'; } if (T.mine && !T.mine.held) T.mine.joy = Math.max(T.mine.joy || 0, .6); }
+      if (t > D.t1) { for (const q of D.list) if (T.people[q.id] === q) { q.o.position.y = 0; q.wait = rnd(.5, 3); } this.dance = null; if (mood() === 'dance' && !T.hold) setMood(state.night ? 'night' : 'day'); } }
+  }
+  clear() { // another saved game: everything magic is put away
+    const T = this.T; this.st = state; this.jobs = []; this.rockets = []; this.life.fill(0); this.col.fill(0); this.pos.fill(-99); this.live = true; this.unhide(); if (this.fin) { T.tilt = 0; T.lift = 0; this.pts.material.size = .6; } if (this.bow) gone(this.bow.o); if (this.grow) for (const f of this.grow.list) T.scene.remove(f.o); this.bow = this.grow = this.dance = this.big = null; this.fin = 0; T.dark = 0;
+  }
+  unhide() { for (const q of this.hid || []) if (q.bub) q.bub.visible = true; this.hid = null; }
+  // ---------- the spells ----------
+  rainbow(x, z, secs = 12, R = 4.4) { const T = this.T; if (this.bow) gone(this.bow.o); const o = arc(R, R * .075); o.position.set(x, -R * .06, z); T.scene.add(o); this.bow = { o, t0: T.t, t1: T.t + secs }; play('spark'); }
+  dancing(list, secs) { const T = this.T; for (const q of list) { q.path = []; q.wait = secs + 1; } this.dance = { list, t0: T.t, t1: T.t + secs, b: -1 }; setMood('dance'); }
+  flowers(x, z, secs = 14) { const T = this.T; if (this.grow) for (const f of this.grow.list) T.scene.remove(f.o); const list = []; for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 1.3 + i * .2, o = T.clone(i % 5 === 4 ? 'mush' : 'rose'); o.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r * .8); o.rotation.y = rnd(TAU); o.scale.setScalar(.001); T.scene.add(o); list.push({ o, s: rnd(.75, 1.25), t0: T.t + i * .09 }); this.at(i * .09, () => play('pop')); } this.grow = { list, t1: T.t + secs }; }
+  cast() { // the wand: a different spell with every tap
+    const T = this.T, me = T.people.me; if (!me || this.fin || T.t < (this.next || 0)) return false; this.next = T.t + 1.5; const p = me.o.position, s = T.screen(p, 1.5), noBig = T.hold || T.rideG || T.going; let k = ['boom', 'rainbow', 'dance', 'big', 'bloom'][this.spell++ % 5]; if (k === 'big' && noBig) k = ['boom', 'rainbow', 'dance', 'big', 'bloom'][this.spell++ % 5];
+    play('magic'); sparkle(s.x, s.y, 26, ['star', 'spark', 'heart'], 300); if (!T.hold && !T.rideG) me.p.cheer(1.2);
+    if (k === 'boom') { word('boom!'); this.show(p.x, p.z - 1, 8, 5, .42, 1.8, 4, 4); }
+    else if (k === 'rainbow') { word('rainbow'); this.rainbow(p.x, p.z - 3); confetti(60); }
+    else if (k === 'dance') { word('dance!'); confetti(90); this.dancing(Object.values(T.people).filter(q => !q.me && !q.script && !q.ask && Math.hypot(q.o.position.x - p.x, q.o.position.z - p.z) < 22), 10); }
+    else if (k === 'big') { word('big!'); this.big = this.big ?? 1; this.bigT = T.t + 12; play('boing'); }
+    else { word('flowers'); this.flowers(p.x, p.z); }
+    return true;
+  }
+  party(done) { // the big one: night falls, her friends gather at the fountain, the sky is full of hearts and stars
+    const T = this.T, me = T.people.me; if (!me || this.fin) return; this.fin = 1; const fx = 0, fz = 8.5; T.jump(fx, fz + 4.5); T.aim(fx, fz, 25); T.tilt = .12; T.lift = 3.5; T.dark = 1; this.pts.material.size = 1.15; this.big = null; me.o.scale.setScalar(1);
+    const pals = Object.values(T.people).filter(q => !q.me && !q.script && !q.ask); pals.forEach((q, i) => { const side = i % 2 ? 1 : -1, a = side * (.5 + Math.floor(i / 2) * .36), [x, z] = [fx + Math.sin(a) * 5.6, fz + Math.cos(a) * 4.9]; q.path = []; q.wait = 3; q.o.position.set(x, 0, z); q.o.rotation.y = 0; }); T.nextAsk = Math.max(T.nextAsk, 30); this.hid = Object.values(T.people).filter(q => q.bub?.visible); for (const q of this.hid) q.bub.visible = false; pals.push(...Object.values(T.people).filter(q => q.ask && !q.script && !q.path.length));
+    this.at(.5, () => { say('You found every sticker! Here comes a surprise!'); confetti(140); play('yay'); me.p.cheer(2.5); });
+    this.at(1.4, () => { this.dancing(pals, 14.5); this.show(fx, fz - 4, 9, 11, .55, 7, 12, 9, 1.8); });
+    this.at(5, () => this.rainbow(fx, fz - 19, 11.2, 14.5));
+    this.at(6.6, () => { for (const [x, k] of [[-8, 'heart'], [0, 'star'], [8, 'heart']]) this.rocket(fx + x, fz - 8, x ? 8.5 : 11, k, 2.3); confetti(120); });
+    this.at(8, () => this.show(fx, fz - 4, 9, 11, .5, 7, 12, 9, 1.8));
+    this.at(12.6, () => { for (let i = 0; i < 7; i++) this.rocket(fx + (i - 3) * 3.6, fz - 5 - (i % 2) * 5, 7.5 + (i % 3) * 2, ['heart', 'star', 'ball', 'heart', 'ball', 'star', 'heart'][i], 2.1); confetti(200); play('yay'); me.p.cheer(3); });
+    this.at(16.2, () => { this.unhide(); T.dark = 0; T.tilt = 0; T.lift = 0; this.pts.material.size = .6; this.fin = 0; done?.(); });
+  }
+}
