@@ -53,7 +53,7 @@ function starPost() { const k = new Kit(); k.add(cyl(.34, .4, .16, .06, 20), '#f
 const single = (geo, c, o = {}) => { const k = new Kit({ ao: false }); k.add(geo, c, 0, 0, 0, o); return k.build(); };
 const giftBox = () => { const k = new Kit({ ao: false }); k.add(rbox(.6, .46, .6, .06), P.pink, 0, .23, 0); k.add(rbox(.66, .14, .66, .05), P.rose, 0, .5, 0); k.add(rbox(.12, .62, .64, .02), P.yellow, 0, .3, 0); k.add(rbox(.64, .62, .12, .02), P.yellow, 0, .3, 0); k.add(symGeo('bow', .22, .4, .2), P.yellow, 0, .66, 0, { m: 'gloss' }); return k.build(); }, giftPic = () => thumb('g-gift', giftBox, { ry: -.5, rx: .3 });
 export const topPic = t => thumb('tp-' + t, () => { const k = new Kit({ ao: false }); topper(k, t); return k.build(); }, { ry: -.25, rx: .1 }), garPic = g => thumb('gl-' + g, () => { const k = new Kit({ ao: false }); for (let i = 0; i < 3; i++) garland(k, g, i, (i - 1) * .21, i === 1 ? -.05 : 0, 0); return k.build(); }, { ry: 0, rx: .05 }), shelfPic = () => thumb('g-shelf', () => { const k = new Kit({ ao: false }); k.add(rbox(1.3, .08, .44, .03), '#ffd9e6', 0, 0, 0); const g = k.build(), j = juice(), c = cookie(); j.position.set(-.36, .04, 0); c.position.set(.3, .04, 0); c.rotation.x = .9; c.position.y = .22; g.add(j, c); return g; }, { ry: -.3, rx: .2 });
-export const stallPic = () => thumb('p-stall', () => stallModel(), { ry: -.3, rx: .12 }), showPic = () => thumb('p-show', starPost, { ry: -.2, rx: .05 });
+export const stallPic = () => thumb('p-stall', () => stallModel(), { ry: -.3, rx: .12, zoom: 1.15 }), showPic = () => thumb('p-show', starPost, { ry: -.2, rx: .05 });
 
 export function market(pl) {
   const T = pl.town, [sx, sz] = STALL, me = () => T.people.me, name = q => state.folk[q.id]?.n || 'She', free = q => !q.me && !q.ask && !q.script;
@@ -70,7 +70,7 @@ export function market(pl) {
   const S = { c: null, ph: '', t: 0, want: null, n: 0 }, spot = [sx + 2.05, sz + .75], off = [[sx + 3.4, sz + 3.3], [sx + 7.5, sz + 4.2]], BY = sz - .32;
   const next = () => { const c = Object.values(T.people).filter(free); if (!c.length) return; const q = pick(c), o = q.o.position; q.script = 'stall'; q.path = []; T.drop(q); if (Math.hypot(o.x - spot[0], o.z - spot[1]) > 11) { const [x, z] = off[1]; o.set(x + rnd(-1, 1), 0, z + rnd(-.5, .5)); popIn(q.o); } S.c = q; S.ph = 'come'; S.leg = 0; S.way = [...(T.route(o, spot) || [off[0]]), spot]; };
   const sell = { reach: 4.2, at: () => [sx + .2, sz + 1.8], act: () => [stallPic(), 'shop'],
-    start: q => { q.o.position.set(sx, 0, BY); q.o.rotation.y = 0; q.p.act = 'idle'; q.p.expr = 'joy'; S.c = null; S.t = .7; S.n = 0; bounce(st, .05); play('spark'); T.onPlace?.('stall'); },
+    start: q => { q.o.position.set(sx, 0, BY); q.o.rotation.y = 0; q.p.act = 'idle'; q.p.expr = 'joy'; S.c = null; S.t = .7; S.n = 0; const m = T.mine; if (m && !m.held) { m.held = S.pet = 1; m.path = []; m.o.position.set(sx - 2.05, 0, sz + .75); m.o.rotation.set(0, .45, 0); popIn(m.o); } bounce(st, .05); play('spark'); T.onPlace?.('stall'); },
     tick: (dt, q) => {
       q.o.position.set(sx, 0, BY); const c = S.c; turn(q, c && S.ph !== 'come' ? Math.atan2(c.o.position.x - sx, c.o.position.z - BY) * .5 : 0, dt, 5); if (!(q.p.actT > 0)) q.p.act = 'idle';
       if (!c) { if ((S.t -= dt) < 0) { S.t = 1; next(); } return; } const o = c.o.position;
@@ -80,7 +80,7 @@ export function market(pl) {
       else if (S.ph === 'go') { const g = off[S.leg]; if (step(c, g[0], g[1], 2.4, dt)) { if (S.leg++) { letGo(c); S.c = null; S.t = .5; } } }
       c.p.update(dt);
     },
-    stop: () => { letGo(S.c); S.c = null; S.want = null; return [sx + .2, sz + 1.8]; } };
+    stop: () => { letGo(S.c); S.c = null; S.want = null; if (S.pet && T.mine) { T.mine.held = 0; T.trail.length = 0; } S.pet = 0; return [sx + .2, sz + 1.8]; } };
   pl.ent(st, [3, 3.6, 2.2], 1.8, () => { bounce(st, .04); play('spark'); }, sell);
   const a = w => w === 'beads' || w === 'juice' || w === 'art' ? '' : /^[aeiou]/.test(w) ? 'an ' : 'a ', hop = k => { const h = disp.children.find(h => h.userData.k === k); if (h) bounce(h, .3); };
   T.stall = { shelf, all: allGoods, has: k => onShelf().includes(k) && !!goodOf(k), want: () => S.ph === 'ask' ? S.want : null, sold: () => S.n, spec: stallSpec, lay,

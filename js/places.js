@@ -137,7 +137,7 @@ export class Places {
       B.again = () => { if (B.on && !B.busy) { play('peep'); sing(!!B.tune); } };
       const star = new THREE.Mesh(symGeo('star', .4, .25, .1), new THREE.MeshStandardMaterial({ color: '#fff3b0', emissive: '#ffd84a', emissiveIntensity: .9, roughness: .3 })); star.visible = false; T.scene.add(star);
       this.ticks.push(dt => { const h = B.on && B.tune && !B.busy ? B.hint : -1; star.visible = h >= 0; if (h >= 0) { const t = performance.now() / 1000; star.position.set(this.keys[h].m.position.x, .95 + Math.sin(t * 5) * .14, kz + .1); star.rotation.x = -.95; star.scale.setScalar(1 + .15 * Math.sin(t * 5)); } if (!B.on || !B.tune || B.busy) return; if ((B.idle += dt) > 4.5 && B.hint < 0) B.hint = B.tune[B.at]; if (B.idle > 16) sing(true); });
-      const fit = () => { const c = T.cam, half = Math.atan(Math.tan(c.fov * PI / 360) * c.aspect); return clamp(5.6 / Math.tan(half), 12.5, 46) / (T.zoomK || 1); };
+      const fit = () => { const c = T.cam, half = Math.atan(Math.tan(c.fov * PI / 360) * c.aspect); return clamp((c.aspect < 1 ? 4.75 : 5.6) / Math.tan(half), 12.5, 46) / (T.zoomK || 1); };
       this.ent(bo, [.9, 2.2, .9], 1.1, () => { if (B.on) B.again(); else { play('peep'); word('song'); } }, { song: 1, reach: 2.6, at: () => me, act: () => [PICS.bird(), 'song'],
         start: q => { q.o.position.set(me[0], 0, me[1]); q.o.rotation.y = .3; q.p.act = 'idle'; q.p.expr = 'joy'; q.p.wave(1.2); B.t.forEach(clearTimeout); B.t = []; B.on = 1; B.busy = 0; B.tune = null; B.lvl = 0; B.n = 0; B.d0 = T.want.d; T.aim(kx, kz - .1, fit()); T.tilt = 1.02; play('peep'); word('song'); later(() => sing(), 700); tell(); },
         tick: (dt, q) => { if (!B.on) return false; q.o.position.set(me[0], 0, me[1]); if (!(q.p.actT > 0)) q.p.act = 'idle'; },
@@ -222,6 +222,8 @@ export class Places {
 
 // the things she finds, as keepsakes she can set out wherever she likes
 const big = (o, s) => { const g = new THREE.Group(); o.scale.setScalar(s); g.add(o); return g; };
-const potted = i => { const k = new Kit({ ao: false }); k.add(cyl(.24, .17, .26, .04, 20), '#ffd9a8', 0, .13, 0); k.add(torus(.24, .045, TAU, 20), '#ffb6cf', 0, .26, 0, { rx: PI / 2 }); const g = k.build(), c = crop(i, 1, 1); c.scale.setScalar(1.25); c.position.set(.5, .12, .45); g.add(c); return g; };
+const potted = i => { const k = new Kit({ ao: false }); k.add(cyl(.24, .17, .26, .04, 20), '#ffd9a8', 0, .13, 0); k.add(torus(.24, .045, TAU, 20), '#ffb6cf', 0, .26, 0, { rx: PI / 2 });
+  if (!i) { for (const [x, z, t, s] of [[-.1, .02, .3, 1], [.11, .04, -.26, .92], [0, -.09, .02, 1.08]]) { k.at(x, .2, z, 0, s); const dx = Math.sin(-t), dy = Math.cos(t); k.add(cyl(.095, .03, .5, .03, 12), '#ff9f57', 0, 0, 0, { rz: t, m: 'gloss', top: '#ffb97a' }); for (const u of [.2, .34]) k.add(torus(.045 + u * .1, .009, TAU, 10), '#f08a40', dx * u, dy * u, 0, { rx: PI / 2, rz: t }); for (let j = 0; j < 3; j++) k.add(cap(.03, .3, 6), j % 2 ? '#7fcf86' : '#9be0a0', dx * .5, dy * .5, 0, { rz: t + (j - 1) * .45 }); } k.at(); return k.build(); } // a carrot in the ground is only a stump: in the pot the whole carrots show
+  const g = k.build(), c = crop(i, 1, 1); c.scale.setScalar(1.25); c.position.set(.5, .12, .45); g.add(c); return g; };
 const find = (w, b) => ({ w, c: 0, f: 1, t: 'bag', b });
 Object.assign(ITEMS, { shell: find('shell', () => big(shell(0), 2.2)), starfish: find('star', () => big(shell(1), 2.2)), ...Object.fromEntries(CROPS.map((n, i) => [n, find(n, () => potted(i))])) });
