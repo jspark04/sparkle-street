@@ -1,7 +1,7 @@
 // All sound is synthesised: no files to download, works offline.
 import { rnd } from './core.js';
 import { makePlayer, rehearse } from './music.js';
-const LOUD = 1, HUSH = .35; let ac, master, musicBus, on = true, mode = 'day', band, little, seen = 0;
+const LOUD = 1, HUSH = .35; let loud = LOUD, still, ac, master, musicBus, on = true, mode = 'day', band, little, seen = 0;
 export function unlock() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older tablets */ } // sound even when the tablet's side switch is on silent
  
   if (!ac) {
@@ -9,12 +9,18 @@ export function unlock() { try { if (navigator.audioSession) navigator.audioSess
     const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
     musicBus = ac.createGain(); musicBus.gain.value = LOUD; musicBus.connect(master);
     rehearse().then(() => { band = makePlayer(ac, musicBus); little = band.desk(master); seen = ac.currentTime; setInterval(schedule, 90); });
+    ac.onstatechange = () => { if (ac.state !== 'running' && !document.hidden) wake(); };
+    if (!navigator.audioSession && 'ontouchend' in document && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) try { // older iPads: a silent tune keeps sound going when the tablet is on silent
+      const n = 4000, b = new Uint8Array(44 + n).fill(128, 44), v = new DataView(b.buffer), txt = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); txt(0, 'RIFF'); v.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); txt(36, 'data'); v.setUint32(40, n, true);
+      still = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); still.loop = true; still.setAttribute('playsinline', '');
+    } catch { still = null; }
   }
-  if (ac.state !== 'running') ac.resume();
+  wake();
 }
-for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); }, true); // phones and tablets pause sound after a call or an app switch
-document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
-export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); if (!v) speechSynthesis?.cancel?.(); };
+function wake() { try { if (ac.state !== 'running') ac.resume().catch(() => { }); if (still && still.paused && on) still.play().catch(() => { }); } catch { /* the next touch tries again */ } }
+for (const n of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) addEventListener(n, () => { if (ac) wake(); }, true); // phones and tablets pause sound after a call or an app switch
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); still?.pause(); } else { wake(); setTimeout(() => !document.hidden && wake(), 700); } });
+export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); if (!v) { window.speechSynthesis?.cancel?.(); still?.pause(); } else if (ac) wake(); };
 export const setMood = m => { mode = m; }; export const mood = () => mode, song = () => band?.song;
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 function tone(n, t, len, { type = 'sine', v = .2, a = .005, to, out = master, harm = 0 } = {}) {
@@ -52,10 +58,11 @@ export const sfx = {
   bun: t => { for (const d of [0, .1, .2]) tone(88 + d * 20, t + d, .07, { v: .1 }); }, duck: t => { for (const d of [0, .17, .34]) mouth(t + d, .11, 63, 58, { v: .7, f: [1050, 2500], q: 7 }); },
   pig: t => { for (const d of [0, .2]) { mouth(t + d, .15, 46, 53, { v: .5, f: [480, 1400], q: 3.5, a: .03 }); noise(t + d, .12, 520, .22, 5, 300); } }, fox: t => { for (const d of [0, .14]) mouth(t + d, .1, 82, 76, { v: .62, f: [1300, 2700], q: 5 }); }, uni: t => { sfx.spark(t); sfx.spark(t + .22); },
 };
-[60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => { sfx['k' + i] = t => { ding('marimba', n + 12, t, .5, .8); ding('box', n + 24, t, .8, .4); }; }); // the singing keys in the park
+[60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => { sfx['k' + i] = t => { ding('marimba', n + 12, t, .6, 1.1); ding('box', n + 24, t, .9, .6); }; }); // the singing keys in the park
 sfx.moo = t => { mouth(t, .32, 43, 47, { v: .44, f: [300, 850], q: 3, a: .06, hold: .95 }); mouth(t + .3, .6, 47, 42, { v: .44, f: [420, 760], q: 3, a: .03 }); }; sfx.baa = t => mouth(t, .55, 67, 64, { v: .44, f: [850, 1750], q: 4, vib: 9, a: .03 });
 sfx.peep = t => { for (const d of [0, .13]) tone(96, t + d, .07, { v: .14, to: 101 }); }; sfx.pour = t => { noise(t, .9, 2600, .12, .7, 1500); for (let i = 0; i < 5; i++) tone(88 + (i * 5) % 9, t + .1 + i * .15, .06, { v: .09, to: 96 }); };
-export const play = n => { if (ac && on && sfx[n]) sfx[n](ac.currentTime + .005); };
+export const play = n => { if (!ac || !on || !sfx[n] || document.hidden) return; if (ac.state === 'running') return sfx[n](ac.currentTime + .005); const t = performance.now(); try { ac.resume().then(() => { if (performance.now() - t < 900 && ac.state === 'running') sfx[n](ac.currentTime + .005); }).catch(() => { }); } catch { /* the next touch wakes it */ } }; // a sleeping sound engine is woken first, so nothing piles up to play all at once
+export const hush = q => { loud = q ? .16 : LOUD; if (musicBus) { const g = musicBus.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(loud, t, .35); } }; // the band plays softly while she plays the keys
 
 // The band plays a different tune for each place; muting pauses it.
 function schedule() { const now = ac.currentTime; if (ac.state !== 'running') return; if (!on) band.hold(now - seen); else { band.set(mode); band.tick(); } seen = now; }
@@ -63,4 +70,4 @@ function schedule() { const now = ac.currentTime; if (ac.state !== 'running') re
 // Spoken words help a new reader connect the word, the picture and the sound.
 let voice; const pickVoice = () => { const v = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = v.find(x => /Samantha|Ava|Allison|Karen|Moira|Google US English|en-us-x-(tpf|sfg|iob)/i.test(x.name)) || v.find(x => /en.US/i.test(x.lang)) || v[0]; };
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
-export function say(text) { if (!on || !ac || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.lang = voice?.lang || 'en-US'; u.rate = .88; u.pitch = 1.2; u.volume = 1; speechSynthesis.speak(u); if (musicBus) { musicBus.gain.setTargetAtTime(HUSH, ac.currentTime, .08); musicBus.gain.setTargetAtTime(LOUD, ac.currentTime + 1.4, .4); } } catch { /* no voice on this device */ } }
+export function say(text) { if (!on || !ac || !('speechSynthesis' in window) || document.hidden) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.lang = voice?.lang || 'en-US'; u.rate = .88; u.pitch = 1.2; u.volume = 1; speechSynthesis.speak(u); if (musicBus) { musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.setTargetAtTime(Math.min(HUSH, loud), ac.currentTime, .08); musicBus.gain.setTargetAtTime(loud, ac.currentTime + Math.min(4.5, .7 + text.length * .07), .4); } } catch { /* no voice on this device */ } }

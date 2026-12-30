@@ -1,7 +1,7 @@
 // Her own market stall, where friends come to buy, and the fashion show outside the dress shop.
 import { THREE, Kit, rbox, ball, cyl, symGeo, canvas, texture, rnd, pick, tween, bounce, popIn, ease, TAU, shade, dispose } from './core.js';
 import { PAL as P, ITEMS, cone } from './models.js';
-import { state, save, img } from './store.js';
+import { state, save, img, whole } from './store.js';
 import { play, say, setMood, mood } from './audio.js';
 import { thumb, dropThumb, itemThumb, sparkle, giveHearts, word } from './ui.js';
 import { craftPic } from './craft.js';
@@ -27,7 +27,7 @@ export function goodOf(k) {
 export const allGoods = () => [...new Set([...(state.cakes || []).map(c => 'cake:' + c.i), ...(state.crafts || []).slice(0, 8).map(c => 'neck:' + c), ...state.art.slice(0, 8).map(a => 'art:' + a), ...FINDS, 'juice', 'cookie', ...(state.shelf || [])])].map(goodOf).filter(Boolean); // what is on the shelf is always in the list, however old
 const onShelf = () => state.shelf ||= [...(state.crafts || []).slice(0, 2).map(c => 'neck:' + c), 'juice', 'cookie'];
 export const shelf = () => { let l = onShelf().map(goodOf).filter(Boolean); if (l.length > SHELF) { const out = l.slice(SHELF).map(g => g.k); state.shelf = state.shelf.filter(k => !out.includes(k)); l = l.slice(0, SHELF); } if (!l.length) { state.shelf.push('juice'); l.push(goodOf('juice')); } return l; }; // never an empty shop
-export function shelve(k) { const s = state.shelf = onShelf().filter(x => goodOf(x)); if (!s.includes(k) && goodOf(k) && s.length < SHELF) { s.unshift(k); save(); return true; } return false; } // a new thing she made goes straight on her shelf, if there is room
+export function shelve(k) { const s = state.shelf = onShelf().filter(x => goodOf(x) || !whole); if (!s.includes(k) && goodOf(k) && s.length < SHELF) { s.unshift(k); save(); return true; } return false; } // a new thing she made goes straight on her shelf, if there is room
 // how her shop looks is hers to choose
 export const AWNING = ['#ff9fbf', '#ffb37a', '#ffd35c', '#8fdcae', '#8fcbff', '#b79cff', '#ff7f9f', '#7fd8d0'], COUNTER = ['#fff6ea', '#ffe1ec', '#e2f1ff', '#e3f7e8', '#fff3c4', '#efe4ff'], TOPPERS = ['heart', 'star', 'bow', 'flower', 'cup', 'crown'], GARLANDS = ['hearts', 'stars', 'flags', 'lights'];
 export const stallSpec = () => { const s = { a: 0, c: 0, t: 'heart', g: 'hearts', ...(state.stall || {}) }; s.a = AWNING[s.a] ? s.a : 0; s.c = COUNTER[s.c] ? s.c : 0; if (!TOPPERS.includes(s.t)) s.t = 'heart'; if (!GARLANDS.includes(s.g)) s.g = 'hearts'; return s; };
@@ -86,7 +86,7 @@ export function market(pl) {
   T.stall = { hop, shelf, all: allGoods, has: k => onShelf().includes(k) && !!goodOf(k), want: () => S.ph === 'ask' ? S.want : null, sold: () => S.n, spec: stallSpec, lay,
     toggle(k) { // she puts a thing on her shelf, or takes it off
       shelf(); const s = onShelf(), i = s.indexOf(k); if (i >= 0) { if (shelf().length < 2) return 'last'; if (S.ph === 'ask' && S.want === k) return 'wanted'; s.splice(i, 1); save(); lay(); return 'off'; }
-      if (!goodOf(k)) return null; if (shelf().length >= SHELF) return 'full'; state.shelf = s.filter(x => goodOf(x)); state.shelf.push(k); save(); lay(); hop(k); if (goodOf(k).own) T.onStick?.('shelf'); return 'on';
+      if (!goodOf(k)) return null; if (shelf().length >= SHELF) return 'full'; state.shelf = s.filter(x => goodOf(x) || !whole); state.shelf.push(k); save(); lay(); hop(k); if (goodOf(k).own) T.onStick?.('shelf'); return 'on';
     },
     set(part, v) { state.stall = { ...stallSpec(), [part]: v }; save(); redo(); bounce(st, .06); pl.fx(st.position, part === 't' ? 3.9 : 1.6, 14, ['star', 'spark', 'heart'], 190); T.onStick?.('myshop'); },
     give(k) { // she hands something over: what was asked for, or her own pick when the friend said "you choose"

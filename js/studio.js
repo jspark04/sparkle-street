@@ -39,7 +39,7 @@ export class Studio {
     $('#dUndo').onclick = () => { play('tap'); this.step(-1); }; $('#dRedo').onclick = () => { play('tap'); this.step(1); }; $('#dClear').onclick = () => { play('splash'); this.g.clearRect(0, 0, this.W, this.H); this.snap(); };
     $('#dBack').onclick = () => { if (!this.canGo) return; play('tap'); this.keep(); this.canGo = 0; this.onClose?.(null); }; $('#dDone').onclick = () => { if (!this.canGo) return; play('tap'); if (this.empty()) { play('no'); $('#paper').animate([{ transform: 'rotate(-1.5deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 260 }); return; } const out = this.export(); this.canGo = 0; this.drop(this.dk); this.onClose?.(out); };
   }
-  keep() { if (!this.dk || this.empty()) return null; const c = canvas(this.W, this.H), D = this.drafts; c.getContext('2d').drawImage(this.ink, 0, 0); this.put(this.dk, c); while (D.size > 4) this.drop(D.keys().next().value); return c; } // going back never loses a picture: one unfinished page is kept for each kind of drawing
+  keep() { if (!this.dk) return null; if (this.empty()) { this.drop(this.dk); return null; } const c = canvas(this.W, this.H), D = this.drafts; c.getContext('2d').drawImage(this.ink, 0, 0); this.put(this.dk, c); while (D.size > 6) this.drop(D.keys().next().value); return c; } // going back never loses a picture: one unfinished page is kept for each kind of drawing
   put(k, c) { this.drop(k); this.drafts.set(k, c); }
   shut() { for (const h of this.hist || []) h.width = 0; this.hist = []; this.hi = -1; } // the undo pages are big: let them go once the picture is done
   drop(k) { const c = this.drafts.get(k); if (c) c.width = 0; this.drafts.delete(k); }
@@ -75,8 +75,8 @@ export class Studio {
     if (this.tool === 'bucket') { if (e.pointerType === 'touch') { this.pend = { id: e.pointerId, p, t: now, x: e.clientX, y: e.clientY }; return; } this.fill(p); this.snap(); this.sp(e, 14); play('splash'); return; } const q = { t: e.pointerType, l: p, m: p, dist: 0, col: this.seen(p) }; this.pts.set(e.pointerId, q); if (this.tool === 'stamp') { this.doStamp(p); this.sp(e, 10); play('pop'); return; } this.cur = q; this.seg(p, { ...p, x: p.x + .1 });
   }
   seen(p) { // ink that matches the paper under it would be invisible, so it goes on a little deeper
-    const c = this.color; if (!['pencil', 'marker', 'crayon', 'brush'].includes(this.tool)) return c; const d = this.g.getImageData(clamp(p.x | 0, 0, this.W - 1), clamp(p.y | 0, 0, this.H - 1), 1, 1).data, a = d[3] / 255, k = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-    return [0, 1, 2].reduce((s, i) => s + Math.abs(d[i] * a + 255 * (1 - a) - k[i]), 0) > 40 ? c : c === '#ffffff' ? '#d9cfee' : shade(c, k[0] + k[1] + k[2] < 330 ? .16 : -.13);
+    const c = this.color; if (!['pencil', 'marker', 'crayon', 'brush'].includes(this.tool)) return c; const clear = this.mode === 'pal' || this.mode === 'print', d = this.g.getImageData(clamp(p.x | 0, 0, this.W - 1), clamp(p.y | 0, 0, this.H - 1), 1, 1).data, a = d[3] / 255, k = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    return [0, 1, 2].reduce((s, i) => s + Math.abs(d[i] * a + 255 * (1 - a) - k[i]), 0) > 40 || (clear && a < .1) ? c : c === '#ffffff' ? '#d9cfee' : shade(c, k[0] + k[1] + k[2] < 330 ? .16 : -.13);
   }
   sp(e, n) { sparkle(e.clientX, e.clientY, n, ['spark', 'star', 'heart'], 200); }
   move(e) {
@@ -84,7 +84,7 @@ export class Studio {
     for (const q of ev) { const p = this.at(q), d = Math.hypot(p.x - s.l.x, p.y - s.l.y); if (this.tool === 'stamp') { s.dist += d; s.l = p; if (s.dist > 130) { s.dist = 0; this.doStamp(p); play('pop'); } continue; } if (d < 1.5) continue; p.p = lerp(s.l.p, p.p, .4); const m = { x: (s.l.x + p.x) / 2, y: (s.l.y + p.y) / 2, p: p.p }; this.seg(s.m, m, s.l); s.m = m; s.l = p; }
     if (performance.now() - (this.bs || 0) > 85) { this.bs = performance.now(); play(this.tool === 'glitter' ? 'spray' : 'brush'); if (this.tool === 'glitter') this.sp(e, 1); } this.live();
   }
-  up(e) { if (e.pointerType === 'pen') { this.penOn = 0; this.penT = performance.now(); } const b = this.pend; if (b && b.id === e.pointerId) { this.pend = null; if (e.type === 'pointerup' && this.tool === 'bucket' && performance.now() - b.t < 3000 && Math.hypot(e.clientX - b.x, e.clientY - b.y) < 24) { this.fill(b.p); this.snap(); this.sp(e, 14); play('splash'); } return; } const s = this.pts.get(e.pointerId); if (!s) return; this.pts.delete(e.pointerId); if (this.tool !== 'stamp') { this.cur = s; this.seg(s.m, s.l); } this.snap(); this.live(true); }
+  up(e) { if (e.pointerType === 'pen') { this.penOn = 0; this.penT = performance.now(); } const b = this.pend; if (b && b.id === e.pointerId) { this.pend = null; if (e.type === 'pointerup' && this.tool === 'bucket' && performance.now() - b.t < 3000) { this.fill(b.p); this.snap(); this.sp(e, 14); play('splash'); } return; } const s = this.pts.get(e.pointerId); if (!s) return; this.pts.delete(e.pointerId); if (this.tool !== 'stamp') { this.cur = s; this.seg(s.m, s.l); } this.snap(); this.live(true); }
   seg(a, b, c) { this.draw(a, b, c); if (this.mirror) { const f = p => p && { ...p, x: this.W - p.x }; this.draw(f(a), f(b), f(c), true); } }
   draw(a, b, c, mir) {
     const g = this.g, t = this.tool, k = [.5, 1, 1.9][this.size], pr = .45 + b.p * 1.1, col = this.cur?.col || this.color, min = 3.2 * this.px; g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = t === 'eraser' ? 'destination-out' : 'source-over';
