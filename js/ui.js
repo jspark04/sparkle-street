@@ -6,6 +6,7 @@ import { state, save } from './store.js';
 
 const p = (d, f = 'none', w = 3.2) => `<path d="${d}" fill="${f}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SVG = {
+  talk: '<path d="M12 3.500c5 0 9 3.300 9 7.500s-4 7.500-9 7.500c-.900 0-1.800-.100-2.600-.300L5 20.500l1.100-3.900C4.200 15.200 3 13.200 3 11c0-4.200 4-7.500 9-7.500z" fill="#ffd0e4" stroke="#ff7fae" stroke-width="1.300" stroke-linejoin="round"/><path d="M12 9.300c1.100-1.400 3.200-.400 2.500 1.200-.400 1.100-2.500 2.600-2.500 2.600s-2.100-1.500-2.500-2.600c-.700-1.600 1.400-2.600 2.500-1.200z" fill="#ff6fa3"/>',
   boom: '<g stroke-width="2.200" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="#ff5fa2"/><path d="M5.600 5.600l2.800 2.800M15.600 15.600l2.800 2.800M18.400 5.600l-2.800 2.800M8.400 15.600l-2.800 2.800" stroke="#49b8ff"/></g><circle cx="12" cy="12" r="2.400" fill="#ffd83d"/>',
   rainbow: '<g fill="none" stroke-width="2.600" stroke-linecap="round"><path d="M3 18a9 9 0 0 1 18 0" stroke="#ff5fa2"/><path d="M6 18a6 6 0 0 1 12 0" stroke="#ffd83d"/><path d="M9 18a3 3 0 0 1 6 0" stroke="#49b8ff"/></g>',
   dance: '<path d="M9 17.500V6l9-2v11.500" fill="none" stroke="#a77bff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.600" cy="17.800" rx="3" ry="2.400" fill="#a77bff"/><ellipse cx="15.600" cy="15.800" rx="3" ry="2.400" fill="#a77bff"/>',
