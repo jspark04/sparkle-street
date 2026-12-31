@@ -130,21 +130,21 @@ export function makeBand(ac, out) {
   return function stage(to = out) { // one tune's own mixing desk, so tunes can fade into each other
     const bus = ac.createGain(), send = ac.createGain(), desk = {}; bus.connect(to); send.connect(room);
     for (const i in BAND) { const [, , v, p, r] = BAND[i], g = ac.createGain(), s = ac.createGain(); g.gain.value = v; s.gain.value = r; let node = g; if (ac.createStereoPanner) { node = ac.createStereoPanner(); node.pan.value = p; g.connect(node); } node.connect(bus); node.connect(s); s.connect(send); desk[i] = g; }
-    return { fade(v, t, secs) { for (const g of [bus.gain, send.gain]) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + secs); } }, close() { bus.disconnect(); send.disconnect(); },
+    return { fade(v, t, secs, from) { for (const g of [bus.gain, send.gain]) { g.cancelScheduledValues(t); if (secs > 0) { g.setValueAtTime(from ?? g.value, t); g.linearRampToValueAtTime(v, t + secs); } else g.setValueAtTime(v, t); } }, close() { bus.disconnect(); send.disconnect(); },
       note(t, i, n, len, v) { const k = KEY(i, n), s = ac.createBufferSource(), g = ac.createGain(), rel = BAND[i][5]; s.buffer = sample(i, k); s.playbackRate.value = 2 ** ((n - k) / 12); s.connect(g); g.connect(desk[i]);
         if (i === 'pad') { s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .5); g.gain.setValueAtTime(v, t + Math.max(.5, len)); g.gain.linearRampToValueAtTime(0, t + Math.max(.5, len) + rel); s.start(t, Math.random() * 3); s.stop(t + Math.max(.5, len) + rel + .05); return; }
         g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + len); g.gain.setTargetAtTime(0, t + len, rel / 3); s.start(t); s.stop(t + len + rel * 2); } };
   };
 }
 export function makePlayer(ac, out) {
-  let stage, mood, cur, i = 0, t0 = 0; const band = makeBand(ac, out), turn = {}, place = {};
-  const begin = (from = 0) => { const l = LIST[mood], name = l[(turn[mood] ||= 0) % l.length], s = arrange(name); cur = { ...s, name }; i = s.notes.findIndex(n => n[0] >= from); if (i < 0) i = 0, from = 0; t0 = ac.currentTime + .15 - from; };
+  let stage, mood, cur, i = 0, t0 = 0, last = -1e9; const band = makeBand(ac, out), turn = {}, place = {};
+  const begin = (from = 0) => { const l = LIST[mood] || LIST.day, name = l[(turn[mood] ||= 0) % l.length], s = arrange(name); cur = { ...s, name }; i = s.notes.findIndex(n => n[0] >= from); if (i < 0) i = 0, from = 0; t0 = ac.currentTime + .15 - from; };
   return {
-    set(m) { if (m === mood) return; const now = ac.currentTime; if (stage) { const old = stage; old.fade(0, now, 1.1); setTimeout(() => old.close(), 2600); const S = SONGS[cur.name], b = S.bar * 30 / S.bpm * 4, p = now - t0; place[mood] = p > cur.length - 6 ? 0 : Math.floor(p / b) * b; } mood = m; stage = band(); stage.fade(0, now, 0); stage.fade(1, now + .01, .9); begin(m === 'dance' ? 0 : place[m] || 0); },
+    set(m) { if (m === mood) return; const now = ac.currentTime; if (stage) { const old = stage; old.fade(0, now, 1.1); setTimeout(() => old.close(), 2600); if (cur) { const S = SONGS[cur.name], b = S.bar * 30 / S.bpm * 4, p = now - t0; place[mood] = p > cur.length - 6 ? 0 : Math.floor(p / b) * b; } } mood = m; stage = band(); stage.fade(1, now, .9, 0); begin(m === 'dance' ? 0 : place[m] || 0); },
     tick() { if (!cur) return; const now = ac.currentTime; if (now - t0 > cur.length) { turn[mood]++; place[mood] = 0; begin(); }
-      while (i < cur.notes.length && cur.notes[i][0] + t0 < now + .5) { const [t, ...r] = cur.notes[i++]; if (t + t0 > now - .05) stage.note(Math.max(now, t + t0), ...r); } },
+      while (i < cur.notes.length && cur.notes[i][0] + t0 < now + .5) { const [t, ...r] = cur.notes[i++]; if (t + t0 > now - .05) { stage.note(Math.max(now, t + t0), ...r); last = Math.max(now, t + t0); } } },
     hold(d) { t0 += d; }, // the screen was off: carry on where we stopped
     desk: to => band(to), // for the little sounds, played on the same instruments
-    get song() { return cur?.name; },
+    get song() { return cur?.name; }, get playing() { const d = ac.currentTime - last; return d > -.6 && d < 1.5; }, // notes are being played around now, so sound should be coming out
   };
 }

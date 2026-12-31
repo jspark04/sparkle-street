@@ -1,24 +1,43 @@
 // All sound is synthesised: no files to download, works offline.
 import { rnd } from './core.js';
 import { makePlayer, rehearse } from './music.js';
-const LOUD = 1, HUSH = .26; let lastTap = 0, drops = 0, own = 0, loud = LOUD, still, ac, master, musicBus, on = true, mode = 'day', band, little, seen = 0;
+const LOUD = 1, HUSH = .26, anaBuf = new Float32Array(256); let lastTap = 0, drops = 0, own = 0, loud = LOUD, still, ac, master, musicBus, on = true, mode = 'day', band, little, seen = 0, anaM, anaO, heardM = 0, heardO = 0, timer = 0, wT = 0, wC = 0, tries = 0, try0 = 0, lastTry = -1e9, stallT = 0, muteM = 0, muteO = 0, kicked = 0, renewed = 0, fails = 0, lastNew = -1e9, why = '';
 export function unlock() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older tablets */ } // sound even when the tablet's side switch is on silent
  
   if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = on ? .8 : 0;
-    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
-    musicBus = ac.createGain(); musicBus.gain.value = LOUD; musicBus.connect(master);
-    rehearse().then(() => { band = makePlayer(ac, musicBus); little = band.desk(master); seen = ac.currentTime; setInterval(schedule, 90); });
-    ac.onstatechange = () => { if (ac.state !== 'running' && !own) drops++; if (ac.state !== 'running' && !document.hidden) wake(); };
-    if (!navigator.audioSession && 'ontouchend' in document && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) try { // older iPads: a silent tune keeps sound going when the tablet is on silent
+    build(); if (!timer) timer = setInterval(schedule, 90);
+    if (!still && !navigator.audioSession && 'ontouchend' in document && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) try { // older iPads: a silent tune keeps sound going when the tablet is on silent
       const n = 4000, b = new Uint8Array(44 + n).fill(128, 44), v = new DataView(b.buffer), txt = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); txt(0, 'RIFF'); v.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); txt(36, 'data'); v.setUint32(40, n, true);
       still = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); still.loop = true; still.setAttribute('playsinline', '');
     } catch { still = null; }
   }
   wake();
 }
+// The whole sound desk, made fresh: at the start, and again if the tablet's sound engine has died on us (see watch).
+function build() {
+  const A = ac = new (window.AudioContext || window.webkitAudioContext)(), comp = A.createDynamicsCompressor(); master = A.createGain(); master.gain.value = on ? .8 : 0; master.connect(comp);
+  musicBus = A.createGain(); musicBus.gain.value = cur ? Math.min(HUSH, loud) : loud; musicBus.connect(master); band = little = null; nb = null; anaM = anaO = null;
+  try { anaO = A.createAnalyser(); anaO.fftSize = 256; comp.connect(anaO); anaO.connect(A.destination); } catch { anaO = null; comp.connect(A.destination); } // two listening posts: after the band, and at the way out
+  try { anaM = A.createAnalyser(); anaM.fftSize = 256; musicBus.connect(anaM); if (!anaM.getFloatTimeDomainData) anaM = anaO = null; } catch { anaM = null; }
+  rehearse().then(() => { if (ac !== A) return; band = makePlayer(A, musicBus); little = band.desk(master); seen = A.currentTime; });
+  A.onstatechange = () => { if (ac !== A) return; if (A.state === 'running') tries = 0; if (A.state !== 'running' && !own) drops++; if (A.state !== 'running' && !document.hidden) wake(); };
+}
+function renew(w) { const t = performance.now(); if (t - lastNew < (fails < 3 ? 15000 : 120000)) return; lastNew = t; renewed++; fails++; why = w; tries = stallT = muteM = muteO = kicked = 0; const old = ac; try { old.onstatechange = null; old.close?.()?.catch?.(() => { }); } catch { /* already gone */ } build(); wake(); }
+const peak = a => { let p = 0; a.getFloatTimeDomainData(anaBuf); for (const v of anaBuf) { if (v !== v) return NaN; if (Math.abs(v) > p) p = Math.abs(v); } return p; };
+// Once a second: is sound really coming out? A tablet can leave the engine asleep after a call or another app, freeze
+// its clock, or go silent while saying all is well. Each is nudged first, and if that does not help the desk is rebuilt.
+function watch() {
+  const w = performance.now(), dt = w - wT; if (dt < 1000) return; wT = w; const c = ac.currentTime, adv = c - wC; wC = c;
+  if (document.hidden || !on) { tries = stallT = muteM = muteO = 0; return; } if (cur || own) return; // hidden or switched off: count afresh. The voice is talking: wait
+  if (ac.state !== 'running') { stallT = muteM = muteO = 0; return wake(); } tries = 0; if (dt > 3000) return; // asleep: keep asking. If it will not wake, her next tap gets a new engine (see the tap listener). After a late tick nothing more can be judged
+  if (adv < dt / 1000 * .3) { stallT += dt; muteM = muteO = 0; if (stallT >= 2000 && !kicked) { kicked = 1; const A = ac; try { A.suspend().then(() => A.resume()).catch(() => { }); } catch { /* next round */ } } if (stallT >= 5000) renew('stuck'); return; } stallT = kicked = 0; if (w - lastNew > 20000) fails = 0;
+  if (!anaM || !band?.playing) { muteM = muteO = 0; return; } let m, o; try { m = peak(anaM); o = anaO ? peak(anaO) : 1; } catch { return; }
+  if (m !== m || o !== o) return renew('broken'); if (m > 0) heardM = 1; if (o > 0) heardO = 1; // only a post that has heard something before is believed when it hears nothing
+  muteM = m > 0 || !heardM ? 0 : muteM + dt; muteO = o > 0 || !(m > 0) || !heardO ? 0 : muteO + dt; if (muteM >= 6000 || muteO >= 6000) renew('silent');
+}
+export const soundInfo = () => !ac ? 'music not started' : 'music ' + (ac.state === 'running' ? 'running' : ac.state) + (renewed ? ' \u00b7 restarted ' + renewed + ' (' + why + ')' : '');
 function wake() { try { if (cur) return; if (ac.state !== 'running') ac.resume().catch(() => { }); if (still && still.paused && on) still.play().catch(() => { }); } catch { /* the next touch tries again */ } }
-for (const n of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) addEventListener(n, () => { lastTap = performance.now(); if (ac) wake(); }, true); // phones and tablets pause sound after a call or an app switch
+for (const n of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) addEventListener(n, () => { lastTap = performance.now(); if (!ac) return; if (!cur && !own && on && ac.state !== 'running') { if (tries >= 3 && lastTap - try0 > 3000) renew('asleep'); else if (lastTap - lastTry > 700) { if (!tries++) try0 = lastTap; lastTry = lastTap; } } wake(); }, true); // three of her taps could not wake the sound: the next one gets a new engine // phones and tablets pause sound after a call or an app switch
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { shush(); duck(0); ac.suspend(); still?.pause(); } else { wake(); setTimeout(() => !document.hidden && wake(), 700); } });
 export const setSound = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); if (!v) { quiet(); still?.pause(); } else if (ac) wake(); };
 export const setMood = m => { mode = m; }; export const mood = () => mode, song = () => band?.song;
@@ -39,7 +58,7 @@ function mouth(t, len, n, to, { v = .5, f = [800, 1800], q = 4, vib = 0, a = .01
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + len * hold); g.gain.exponentialRampToValueAtTime(.0001, t + len);
   f.forEach((fq, i) => { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; k.gain.value = i ? .6 : 1; o.connect(b); b.connect(k); k.connect(g); }); g.connect(master); o.start(t); o.stop(t + len + .05);
 }
-const ding = (i, n, t, len, v) => little ? little.note(t, i, n, len, v) : tone(n, t, .25, { v: v * .15 });
+const ding = (i, n, t, len, v) => little ? little?.note(t, i, n, len, v) : tone(n, t, .25, { v: v * .15 });
 export const sfx = {
   tap: t => ding('marimba', 79, t, .2, .5),
   pop: t => { ding('marimba', 72, t, .2, .6); ding('marimba', 79, t + .06, .2, .6); noise(t, .04, 2400, .04); },
@@ -68,7 +87,7 @@ export const play = n => { if (!ac || !on || !sfx[n] || document.hidden) return;
 export const hush = q => { loud = q ? .16 : LOUD; if (musicBus) { const g = musicBus.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(cur ? Math.min(HUSH, loud) : loud, t, .35); } }; // the band plays softly while she plays the keys
 
 // The band plays a different tune for each place; muting pauses it.
-function schedule() { const now = ac.currentTime; if (ac.state !== 'running') return; if (!on) band.hold(now - seen); else { band.set(mode); band.tick(); } seen = now; }
+function schedule() { if (!ac) return; watch(); if (!band || ac.state !== 'running') return; const now = ac.currentTime; if (!on) band.hold(now - seen); else { band.set(mode); band.tick(); } seen = now; }
 
 // Spoken words help a new reader connect the word, the picture and the sound.
 // The voice is the tablet's own. Some of its voices are far more natural than others, so they are ranked: the downloaded
