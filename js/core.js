@@ -119,6 +119,23 @@ export const symGeo = (name, r = 1, d = .25, bev = .12) => memo(`e${name},${r},$
 });
 export const archShape = (w, h, y0 = 0) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, y0); s.lineTo(r, y0); s.lineTo(r, y0 + h - r); s.absarc(0, y0 + h - r, r, 0, Math.PI, false); s.lineTo(-r, y0); return s; };
 export const arch = (w, h, d, bev = .04) => memo(`a${w},${h},${d},${bev}`, () => extrude(archShape(w, h), d, bev, 14));
+// ---------- softer shapes for models: a lumpy rock, a leaf or fin cut from a curved outline, an egg, half a ball ----------
+export const prof = (...v) => t => { const x = Math.min(.9999, Math.max(0, t)) * (v.length - 1), i = Math.floor(x); return lerp(v[i], v[i + 1], x - i); };
+export const leaf = (pts, d = .06, bev = .025) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.splineThru([...pts.slice(1), pts[0]].map(p => new THREE.Vector2(...p))); return extrude(s, d, bev, 14); };
+export const lump = (seed = 1, sy = .8) => memo(`lump${seed},${sy}`, () => {
+  let g = new THREE.IcosahedronGeometry(1, 3); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + .13 * Math.sin(x * 3.1 + seed * 1.7) * Math.cos(z * 2.6 + seed) + .09 * Math.sin(y * 4.2 + x * 2.2 + seed * 2.3) + .06 * Math.cos(z * 5.1 - y * 3 + seed); p.setXYZ(i, x * f, Math.max(-.45, y * f) * sy, z * f); uv[i * 2] = x * .5 + .5; uv[i * 2 + 1] = y * .5 + .5; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+});
+export const halfBall = () => memo('halfball', () => { const g = ball(1, 28).clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, 0); g.computeVertexNormals(); return g; });
+export const eggGeo = (r, h, s = 16) => memo(`egg${r},${h},${s}`, () => { const p = []; for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI, c = -Math.cos(a); p.push([Math.max(.0001, Math.sin(a) * r * (1 - .2 * c)), c * h]); } return lathe(p, s); });
+const DROP = [[.001, 0], [.94, 0], [1.02, .07], [1.01, .22], [.96, .42], [.86, .6], [.7, .76], [.48, .89], [.22, .97], [.001, 1]];
+export const dropGeo = () => memo('drop', () => lathe(DROP, 28)), dropAt = j => DROP[j];
+export const fanGeo = () => memo('fan', () => { // a scallop shell: a low dome with ridges that fan out from the hinge at the back
+  const parts = [], put = (g, sx, sy, sz, ry, x, y, z) => { g = g.clone(); g.scale(sx, sy, sz); g.rotateY(ry); g.translate(x, y, z); parts.push(g); }; put(ball(1, 20), 1, .3, .92, 0, 0, 0, 0);
+  for (let i = -3; i <= 3; i++) { const a = i * .36, len = 1.5 - .5 * Math.abs(a), x = Math.sin(a) * len * .52, z = -.75 + Math.cos(a) * len * .52; put(ball(1, 10), .11, .13, len * .48, a, x, .3 * Math.sqrt(Math.max(.05, 1 - x * x - (z / .92) ** 2)) * .9, z); const ex = Math.sin(a) * len * .98, ez = -.75 + Math.cos(a) * len * .98; put(ball(1, 10), .15, .07, .13, a, ex, .03, ez); }
+  return mergeGeometries(parts);
+});
 // tube along points with changing radius and round ends
 export function taper(points, rad, { seg = 20, sides = 12, flat = 1 } = {}) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
