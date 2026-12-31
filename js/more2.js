@@ -6,8 +6,9 @@ import { state, save } from './store.js';
 import { play, say, setMood, mood } from './audio.js';
 import { thumb, iconThumb, itemThumb, word, sparkle, confetti, giveHearts } from './ui.js';
 import { MAILAT } from './more.js';
+import { school } from './far.js';
 const PI = Math.PI, FIVE = ['#ff9cc2', '#ffdc7d', '#9ed3ff', '#c9b1ff', '#a4e6c4'], ROOFS = ['#ff8fb0', '#9ed3ff', '#c9b1ff', '#ffd35c', '#8fdcae'];
-export const TREE = [PLACES.tree[0], PLACES.tree[1]], MAPAT = [8.9, 49.4], BDAY = [4.3, 42.9], NEST = [MAILAT[0] + 1.7, MAILAT[1] + .3];
+export const TREE = [PLACES.tree[0], PLACES.tree[1]], MAPAT = [8.9, 49.4], BDAY = [4.3, 42.9], NEST = [MAILAT[0] + 1.7, MAILAT[1] + .3], SCHOOL = [51.65, 6.6];
 
 // ---------- models ----------
 export function treeHouse(st = 3, c = ROOFS[0]) {
@@ -36,10 +37,14 @@ export function partySet() {
 }
 export function giftBox(c = P.pink) { const k = new Kit({ ao: false }); k.add(rbox(.5, .4, .5, .06), c, 0, .2, 0, { m: 'gloss' }); k.add(rbox(.54, .1, .54, .04), '#fff', 0, .42, 0); k.add(rbox(.1, .42, .52, .02), P.yellow, 0, .2, 0); k.add(rbox(.52, .42, .1, .02), P.yellow, 0, .2, 0); for (const s of [-1, 1]) k.add(torus(.09, .035, TAU, 12), P.yellow, s * .1, .54, 0, { rz: s * .5, m: 'gloss' }); return k.build(); }
 export function eggModel(s = 0) { const k = new Kit(); for (let i = 0; i < 12; i++) k.add(cap(.07, .5, 8), i % 2 ? '#e2b184' : P.wood, Math.sin(i / 12 * TAU) * .5, .1, Math.cos(i / 12 * TAU) * .5, { rz: PI / 2, ry: i / 12 * TAU + PI / 2 }); k.add(cyl(.5, .4, .12, .04, 18), '#f3d7a2', 0, 0, 0); const g = k.build(), e = new Kit({ ao: false }); e.add(ball(.36, 20), '#fff7e8', 0, .42, 0, { s: [1, 1.28, 1], m: 'gloss' }); for (let i = 0; i < 7; i++) e.add(ball(.07, 10), FIVE[i % 5], Math.sin(i * 2.4) * .32, .3 + (i * .11), Math.cos(i * 2.4) * .32 + .02, { s: [1, 1, .5], m: 'gloss' }); for (let i = 0; i < s * 3; i++) e.add(rbox(.2, .025, .02, .008), '#b98a66', -.15 + (i % 3) * .14, .5 + (i / 3 | 0) * .12 + (i % 2) * .05, .355 - (i / 3 | 0) * .02, { rz: i % 2 ? .7 : -.7 }); const o = e.build(); o.name = 'egg'; g.add(o); return g; }
-export const PICS2 = { tree: () => thumb('n-tree', () => treeHouse(3), { ry: -.45, rx: .12 }), hunt: () => thumb('n-map', mapModel, { ry: -.2, rx: .05, zoom: .9 }), chest: () => thumb('n-chest', () => chest(1), { ry: -.5, rx: .25 }), party: () => thumb('n-party', partySet, { ry: -.3, rx: .12 }), egg: () => thumb('n-egg', () => eggModel(1), { ry: -.3, rx: .25 }), gift: c => thumb('n-gift' + c, () => giftBox(c), { ry: -.5, rx: .3 }) };
+export const PICS2 = { tree: () => thumb('n-tree', () => treeHouse(3), { ry: -.45, rx: .12 }), hunt: () => thumb('n-map', mapModel, { ry: -.2, rx: .05, zoom: .9 }), chest: () => thumb('n-chest', () => chest(1), { ry: -.5, rx: .25 }), party: () => thumb('n-party', partySet, { ry: -.3, rx: .12 }), egg: () => thumb('n-egg', () => eggModel(1), { ry: -.3, rx: .25 }), school: () => thumb('n-school', school, { ry: -.3, rx: .12 }), gift: c => thumb('n-gift' + c, () => giftBox(c), { ry: -.5, rx: .3 }) };
 
 export function more2(pl) {
   const T = pl.town, got = k => T.onMore?.(k), me = () => T.people.me, clock = () => state.mail?.play || 0;
+  // ---------- a little open-air school by her house: sums and words at the chalkboard ----------
+  { const [x, z] = SCHOOL, g = pl.put(school(), x, z); g.scale.setScalar(.85); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); pl.solid(x, z - .1, 2, 1);
+    const use = { reach: 2.8, at: () => [x, z + 1.9], act: () => [PICS2.school(), 'school'], start: q => { q.o.rotation.y = PI; play('pop'); bounce(g, .04); }, tick: (dt, q, e, t) => { q.o.rotation.y = PI; if (t < .45) return; T.onLearn?.(); return false; } };
+    pl.ent(g, [3, 2.6, 1.5], 1.2, () => bounce(g, .04), use); }
   // ---------- a tree house in the woods: three goes with the hammer, then up she climbs ----------
   { const [x, z] = TREE, g = pl.put(new THREE.Group(), x, z), Y = 2.3; let m = null, up = 0; pl.solid(x, z, 2, 2); pl.solid(x + 2, z + 1.3); pl.solid(x - 1.7, z + 1.5);
     const stage = () => clamp(state.tree | 0, 0, 3), build = () => { if (m) { g.remove(m); dispose(m); } m = treeHouse(stage(), ROOFS[(state.treeC | 0) % ROOFS.length]); g.add(m); };

@@ -62,7 +62,7 @@ function town(secret) {
   const w = !!state.wand, s = btn('stk secret ' + (w ? 'got' : 'wrap'), im(w ? thumb('u-wand', wandModel, { ry: -.2, rx: .1 }) : thumb('u-secret', secretModel, { ry: -.5, rx: .3 })) + `<span>${w ? 'magic' : '?'}</span>`, () => { if (w) return secret(); play('spark'); say(all() ? 'Go outside for your surprise!' : 'Find every sticker for a big surprise!'); const r = s.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 16, ['star', 'heart', 'spark'], 190); s.classList.remove('wig'); void s.offsetWidth; s.classList.add('wig'); }, w ? 'magic' : 'surprise'); s.style.setProperty('--bg', '#fff1b8'); G.append(s);
 }
 // ---------- a page for the newer things to do in town and at home ----------
-export const MOREV = 3; let MORE = [], mq = [], page = 'town', MOREPIC = () => '';
+export const MOREV = 4; let MORE = [], mq = [], page = 'town', MOREPIC = () => '';
 export function initMore(list, pic) { MORE = list.map(([k, w, pic, hint]) => ({ k, w, pic, hint })); MOREPIC = pic; }
 const mgot = () => MORE.filter(s => state.more?.[s.k]).length;
 export const moreNew = () => MORE.length > 0 && state.seen.more !== MOREV;

@@ -152,3 +152,18 @@ export const KEEP = {
   lolly: { w: 'lollipop', pc: 15, far: 'candy', f: 1, b: () => lolly() }, cupc: { w: 'cupcake', pc: 35, far: 'candy', f: 2, b: () => cupcake(1) }, cane: { w: 'cane', pc: 20, far: 'candy', f: 1, b: () => cane() }, gumb: { w: 'gum', pc: 30, far: 'candy', f: 1, b: gumball },
 };
 for (const k in KEEP) ITEMS[k] = { c: 0, t: 'far', ...KEEP[k], b: KEEP[k].s ? () => { const o = KEEP[k].b(); o.scale.setScalar(KEEP[k].s); const g = new THREE.Group(); g.add(o); return g; } : KEEP[k].b };
+
+// A chalkboard on legs with a little sum on it: where she does sums and reads words, at home and in every far-away place.
+export const chalk = (c = '#5fb89a') => mk(k => {
+  k.add(rbox(2.5, 1.66, .12, .07), '#fff3dc', 0, 1.62, -.03); k.add(rbox(2.24, 1.4, .1, .05), c, 0, 1.62, .03); k.add(rbox(2.3, .09, .26, .03), '#f1d9b4', 0, .86, .12);
+  for (const s of [-1, 1]) { k.add(cyl(.065, .065, 1.7, .02, 10), '#d9a877', s * 1.02, .82, -.02, { rz: -s * .06 }); k.add(cyl(.055, .055, 1.5, .02, 10), '#d9a877', s * 1.02, .72, -.5, { rx: .5 }); }
+  k.add(symGeo('star', .27, .05, .02), '#fff6c9', -.66, 1.66, .1); for (const [w, h] of [[.3, .075], [.075, .3]]) k.add(rbox(w, h, .04, .02), '#ffffff', -.12, 1.66, .1); k.add(symGeo('heart', .25, .05, .02), '#ffc0d6', .4, 1.66, .1); for (const y of [.07, -.07]) k.add(rbox(.2, .055, .04, .02), '#ffffff', .86, 1.66 + y, .1);
+  k.add(rbox(.2, .07, .07, .02), '#ffffff', -.6, .94, .16); k.add(rbox(.16, .07, .07, .02), '#ff9cc2', -.3, .94, .16); k.add(rbox(.3, .12, .16, .03), '#b79cff', .7, .96, .14);
+}, { ao: false });
+export function school() { // the open-air school by her house: the board, three letter blocks and a bell
+  const g = new THREE.Group(); g.add(chalk()); g.add(mk(k => {
+    for (const [x, y, z, c, r] of [[-1.5, .23, .7, '#ff9cc2', .2], [-1.02, .23, .95, '#8fd3ff', -.25], [-1.27, .69, .8, '#ffd96a', .5]]) { k.add(rbox(.46, .46, .46, .07), c, x, y, z, { ry: r }); k.add(symGeo(c === '#ffd96a' ? 'star' : 'heart', .13, .04, .015), '#ffffff', x + Math.sin(r) * .24, y, z + Math.cos(r) * .24, { ry: r }); }
+    k.add(cyl(.06, .08, 2.9, .02, 10), '#d9a877', 1.5, 1.45, -.1); k.add(rbox(.5, .08, .08, .03), '#d9a877', 1.3, 2.82, -.1); k.add(cone(.2, .3, .06, 14), P.yellow, 1.13, 2.6, -.1, { m: 'gold' }); k.add(ball(.06, 8), '#e0a020', 1.13, 2.42, -.1, { m: 'gold' }); k.add(ball(.1, 10), P.rose, 1.5, 2.96, -.1);
+    k.add(cyl(.3, .26, .1, .03, 16), '#fff3dc', 1.15, .05, .75); k.add(ball(.16, 12), '#ff6b7f', 1.15, .25, .75, { m: 'gloss' }); k.add(cyl(.015, .015, .1, .01, 6), '#7a5a3a', 1.15, .42, .75); 
+  })); return g;
+}
