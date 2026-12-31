@@ -56,16 +56,16 @@ export const NEWS = [
   ['kite', 'kite', PICS.kite, 'A letter for you! You can fly a kite at the beach!', [KITE[0] + .4, KITE[1] - 2.2]],
   ['goal', 'goal', PICS.goal, 'A letter for you! There is a goal at the park. Kick the ball in!', [-5.6, 44]],
   ['fish', 'fish', PICS.fish, 'A letter for you! You can catch fish at the duck pond!', [ROD[0] + 2.2, ROD[1] + 1]],
-  ['care', 'pet', PICS.care, 'A letter for you! Your pet wants you. Walk to your pet. You can feed it, wash it and brush it!', null],
-];
+  ['care', 'pet', PICS.care, 'A letter for you! Your pet wants you. Walk to your pet. You can feed it, wash it and brush it!', null, () => !!state.pet],
+]; // main adds the later ones; a sixth entry says when a letter may come
 
 // ---------- letters: what is waiting in her mail box ----------
 const PALS = () => Object.keys(state.folk).filter(k => k !== 'me');
 export function mailNext() { // null, or { k, w, pic, say, at } for news, { k: 'pal' | 're', who } for a letter from a friend
   const m = state.mail ||= { got: {}, play: 0 }; m.got ||= {}; m.play ||= 0; if (m.re && m.play >= m.re.t) return { k: 're', who: m.re.who }; if (m.play < (m.at || 0)) return null;
-  const n = NEWS.find(L => !m.got[L[0]] && (L[0] !== 'care' || state.pet)); if (n) return { k: n[0], w: n[1], pic: n[2], say: n[3], at: n[4] }; if (m.play < (m.pal || 0)) return null; const l = PALS(); if (!l.length) return null; if (!l.includes(m.who)) m.who = pick(l); return { k: 'pal', who: m.who };
+  const n = NEWS.find(L => !m.got[L[0]] && (!L[5] || L[5]())); if (n) return { k: n[0], w: n[1], pic: n[2], say: n[3], at: n[4] }; if (m.play < (m.pal || 0)) return null; const l = PALS(); if (!l.length) return null; if (!l.includes(m.who)) m.who = pick(l); return { k: (m.pn | 0) % 2 && !state.bday ? 'bday' : 'pal', who: m.who }; // every other letter from a friend asks her to a birthday party
 }
-export function mailDone(L) { const m = state.mail; if (L.k === 're') delete m.re; else if (L.k === 'pal') { m.pal = m.play + 300; delete m.who; } else { m.got[L.k] = 1; m.pal = Math.max(m.pal || 0, m.play + 150); } m.at = m.play + 50; save(); }
+export function mailDone(L) { const m = state.mail; if (L.k === 're') delete m.re; else if (L.k === 'pal' || L.k === 'bday') { m.pal = m.play + 300; m.pn = (m.pn | 0) + 1; delete m.who; } else { m.got[L.k] = 1; m.pal = Math.max(m.pal || 0, m.play + 150); } m.at = m.play + 50; save(); }
 export function mailSend(who) { const m = state.mail ||= { got: {}, play: 0 }; m.re = { who, t: (m.play || 0) + 70 }; save(); }
 
 export function more(pl, sandY) {

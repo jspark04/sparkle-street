@@ -150,3 +150,5 @@ img.stk.fly2{position:fixed;z-index:60;pointer-events:none}#bBook,#bCam{position
 #bBook{position:relative}
 #bBook.new::after{content:'';position:absolute;right:-12%;top:-12%;width:calc(var(--s)*.4);height:calc(var(--s)*.4);border-radius:50%;background:#ff5f86;border:3px solid #fff;box-shadow:0 2px 0 #e0508a;animation:newdot 1s ease-in-out infinite}
 @keyframes newdot{50%{transform:scale(1.3)}}
+#bHunt{position:relative;background:linear-gradient(#fffbe0,#ffe9a0)}
+#bHunt b{position:absolute;right:-14%;bottom:-14%;min-width:calc(var(--s)*.42);height:calc(var(--s)*.42);border-radius:99px;background:#ff5f6f;color:#fff;font-size:calc(var(--s)*.27);line-height:calc(var(--s)*.42);text-align:center;border:2px solid #fff;box-sizing:content-box}
