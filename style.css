@@ -141,7 +141,7 @@ img.stk.fly2{position:fixed;z-index:60;pointer-events:none}#bBook,#bCam{position
 /* the groups of buttons never swallow a tap meant for the town behind them: only the buttons do */
 .layer>.tl,.layer>.tr,.layer>.bl,.layer>.br,.tl>.more{pointer-events:none}.tl>*,.tr>*,.bl>*,.br>*,.more>*{pointer-events:auto}.tl>.more{pointer-events:none}
 @media (orientation:landscape){#cards.five:not(.many) .card{width:min(17vw,27vmin,190px)}}
-@media (max-width:560px){#kTabs{left:calc(var(--s) + var(--r)*2.2);transform:none;gap:5px}.ktab{width:calc(var(--s)*.8);height:calc(var(--s)*.8)}}
+@media (max-width:560px){#kTabs{left:calc(var(--s) + var(--r)*2.2);transform:none;gap:5px}.ktab{width:calc(var(--s)*.8);height:calc(var(--s)*.8)}#kTabs:not([hidden])~.kpage{padding-bottom:calc(var(--s) + 14px)}#kCount{top:auto;bottom:calc(var(--t) + 8px);right:calc(var(--r) + 8px)}}
 
 /* newer things: a letter waiting, the pet care buttons, and the mark on the sticker book */
 #bMail{background:linear-gradient(#fff,#ffe6f0);animation:mailhop 1.6s ease-in-out infinite}
