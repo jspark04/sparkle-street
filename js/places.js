@@ -105,7 +105,7 @@ export class Places {
   // ---------- helpers ----------
   air() { // past her building land in the north-east: the airport, where the plane leaves for far-away places
     const T = this.town, x = 60, z = -14.4, port = this.put(airport(), x, z), pl = this.put(plane(), x + 10, z + 2, Math.PI / 2), pr = pl.getObjectByName('prop'); this.put(strip(10), x + 10, z + 2); for (const e of T.ents.filter(e => e.t === 'tree' && !e.solid && Math.abs(e.o.position.x - x - 5) < 12 && Math.abs(e.o.position.z - z - 1.5) < 5.5)) { T.scene.remove(e.o); T.block(e.o.position.x, e.o.position.z, 1, 1, 0); T.ents.splice(T.ents.indexOf(e), 1); } this.solid(x, z, 8, 4); this.solid(x + 4.6, z - .4, 2, 2); this.solid(x + 10, z + 2, 4, 5); this.ticks.push(dt => { pr.rotation.z += dt * 2; });
-    const use = at => ({ reach: 3.4, at: () => at, act: () => [thumb('act-fly', plane, { ry: 1.25, rx: .1 }), 'fly'], start: () => T.onAir?.() }); this.ent(port, [7, 3, 3.6], 1.5, () => { bounce(port, .03); word('fly'); }, use([x, z + 3.2])); this.ent(pl, [2.6, 2.2, 4.8], 1.1, () => { bounce(pl, .05); play('whee'); }, use([x + 7.4, z + 4.6]));
+    const use = at => ({ reach: 3.4, at: () => at, act: () => [thumb('act-fly', plane, { ry: 1.25, rx: .1 }), 'plane'], start: () => T.onAir?.() }); this.ent(port, [7, 3, 3.6], 1.5, () => { bounce(port, .03); word('plane'); }, use([x, z + 3.2])); this.ent(pl, [2.6, 2.2, 4.8], 1.1, () => { bounce(pl, .05); play('whee'); }, use([x + 7.4, z + 4.6]));
   }
   put(o, x, z, ry = 0, y = 0) { o.position.set(x, y, z); o.rotation.y = ry; this.town.scene.add(o); return o; }
   ent(o, box, cy, tap, use) { const e = { t: 'fun', o, box, cy, tap, use }; this.town.ents.push(e); return e; }

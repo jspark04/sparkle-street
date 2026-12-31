@@ -60,6 +60,7 @@ export const sfx = {
   bun: t => { for (const d of [0, .1, .2]) tone(88 + d * 20, t + d, .07, { v: .1 }); }, duck: t => { for (const d of [0, .17, .34]) mouth(t + d, .11, 63, 58, { v: .7, f: [1050, 2500], q: 7 }); },
   pig: t => { for (const d of [0, .2]) { mouth(t + d, .15, 46, 53, { v: .5, f: [480, 1400], q: 3.5, a: .03 }); noise(t + d, .12, 520, .22, 5, 300); } }, fox: t => { for (const d of [0, .14]) mouth(t + d, .1, 82, 76, { v: .62, f: [1300, 2700], q: 5 }); }, uni: t => { sfx.spark(t); sfx.spark(t + .22); },
 };
+[45, 50, 57].forEach((n, i) => { sfx['d' + i] = t => { tone(n, t, .24, { v: .24, to: n - 7, harm: 1 }); noise(t, .05, 900 + i * 500, .05); }; }); // hand drums far away
 [60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => { sfx['k' + i] = t => { ding('marimba', n + 12, t, .6, 1.1); ding('box', n + 24, t, .9, .6); }; }); // the singing keys in the park
 sfx.moo = t => { mouth(t, .32, 43, 47, { v: .44, f: [300, 850], q: 3, a: .06, hold: .95 }); mouth(t + .3, .6, 47, 42, { v: .44, f: [420, 760], q: 3, a: .03 }); }; sfx.baa = t => mouth(t, .55, 67, 64, { v: .44, f: [850, 1750], q: 4, vib: 9, a: .03 });
 sfx.peep = t => { for (const d of [0, .13]) tone(96, t + d, .07, { v: .14, to: 101 }); }; sfx.pour = t => { noise(t, .9, 2600, .12, .7, 1500); for (let i = 0; i < 5; i++) tone(88 + (i * 5) % 9, t + .1 + i * .15, .06, { v: .09, to: 96 }); };

@@ -193,4 +193,4 @@ export class Kit {
     return grp;
   }
 }
-export function dispose(obj) { obj.traverse(o => { if (o.isMesh) { o.geometry?.dispose?.(); if (o.material?.userData?.own) o.material.dispose(); } }); obj.parent?.remove(obj); }
+export function dispose(obj) { obj.traverse(o => { if (o.isMesh || o.isPoints) { o.geometry?.dispose?.(); if (o.material?.userData?.own) o.material.dispose(); } }); obj.parent?.remove(obj); }
