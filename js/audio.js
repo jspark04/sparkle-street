@@ -79,26 +79,41 @@ const vid = v => v.name + ' ' + (v.voiceURI || ''), key = v => v.voiceURI || v.n
 const rank = v => (/premium/i.test(vid(v)) ? 100 : FINE.test(vid(v)) ? 60 : 0) + (WARM.find(([r]) => r.test(v.name) || r.test(v.voiceURI || ''))?.[1] || 0) + (/en.US/i.test(v.lang) ? 10 : /en.GB/i.test(v.lang) ? 6 : /en.(AU|IE|CA)/i.test(v.lang) ? 4 : 0);
 let voice, voices = []; const VK = 'sparkle-voice', kept = () => { try { return localStorage.getItem(VK); } catch { return null; } };
 // One of each person only: where a tablet has the plain and the downloaded "Enhanced" or "Premium" kind of the same voice, the best one stands for it.
-const pickVoice = () => { const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !ODD.test(v.name)).map(v => [rank(v), v]).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)), seen = new Set(), is = k => v => key(v) === k || v.name === k; voices = all.filter(([, v]) => !seen.has(base(v)) && seen.add(base(v))).slice(0, 8).map(a => a[1]); const k = kept(); voice = k && (voices.find(is(k)) || all.map(a => a[1]).find(is(k))) || voices[0]; };
-const vAt = () => voice ? voices.findIndex(v => key(v) === key(voice)) : -1;
-export const voiceCount = () => voices.length, voiceNo = () => vAt() + 1 || 1;
-export function nextVoice() { // the grown-up's choice: step through the best voices this tablet has, and keep the one that is liked
-  if (!('speechSynthesis' in window)) return 0; pickVoice(); if (!voices.length) return 0; const i = (vAt() + 1) % voices.length; voice = voices[i]; try { localStorage.setItem(VK, key(voice)); } catch { /* private mode */ } return i + 1;
+const pickVoice = () => { const got = speechSynthesis.getVoices(), all = got.filter(v => /^en/i.test(v.lang) && !ODD.test(v.name)).map(v => [rank(v), v]).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)), seen = new Set(); voices = all.filter(([, v]) => !seen.has(base(v)) && seen.add(base(v))).slice(0, 8).map(a => a[1]); const k = kept(); voice = k && (got.find(v => key(v) === k) || voices.find(v => v.name === k) || got.find(v => v.name === k)) || voices[0]; };
+// The grown-up's list: every English voice the tablet offers, best first, to pick from by name.
+const REGION = { us: 'US', gb: 'UK', au: 'Australia', ie: 'Ireland', za: 'South Africa', in: 'India', ca: 'Canada', nz: 'New Zealand', sg: 'Singapore' };
+export function voiceList() {
+  if (!('speechSynthesis' in window)) return []; pickVoice(); const seen = new Set();
+  return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !seen.has(key(v)) && seen.add(key(v))).map(v => [rank(v) - (ODD.test(v.name) ? 500 : 0), v]).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name))
+    .map(([, v]) => ({ k: key(v), name: v.name.replace(/\s*\((enhanced|premium)\)\s*/i, ''), where: REGION[(v.lang.split(/[-_]/)[1] || '').toLowerCase()] || v.lang, fine: /premium/i.test(vid(v)) ? 'Premium' : /enhanced/i.test(vid(v)) ? 'Enhanced' : '', on: !!voice && key(v) === key(voice) }));
 }
+export function setVoice(k) { const v = speechSynthesis.getVoices().find(v => key(v) === k); if (!v) return; voice = v; try { localStorage.setItem(VK, k); } catch { /* private mode */ } }
+export function voiceTest(rep) { if (!on || !ac || !('speechSynthesis' in window)) return rep?.('Sound is off'); quiet(); const hold = cur = { text: '' }; setTimeout(() => { if (cur === hold) speak('Hello! Do you like my voice? I can not wait to play with you today. Let us go and find a new sticker!', { rep }); }, 140); }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
-// One thing is said at a time. Her own tap is answered at once; anything the game says by itself waits its turn, so a
-// sentence is never cut short by the next one. The band stays soft until the last word is out.
-let cur = null, waitQ = [], lastSay = 0, lastSent = false, endT = 0, cutT = -1e9;
+// One thing is said at a time, and a sentence is always allowed to finish: a new sentence waits its turn, and a single
+// word (the name of what she tapped) is not said over a sentence. The band stays soft until the last word is out.
+// If the tablet itself stops a sentence part-way, the rest of it is said again from the word it stopped at.
+let cur = null, waitQ = [], endT = 0, cutT = -1e9;
+const long = t => t.trim().split(/\s+/).length > 2;
 const duck = d => { if (!musicBus) return; const g = musicBus.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(d ? Math.min(HUSH, loud) : loud, t, d ? .08 : .45); };
 function quiet() { waitQ = []; cur = null; clearTimeout(endT); try { window.speechSynthesis?.cancel?.(); } catch { /* no voice */ } if (ac) duck(0); }
-function speak(text) {
-  const v = voice && (speechSynthesis.getVoices().find(x => key(x) === key(voice)) || voice), u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v?.lang || 'en-US'; u.rate = .92; u.pitch = v && FINE.test(vid(v)) ? 1 : 1.06; u.volume = 1; cur = u;
-  const done = () => { if (cur !== u) return; cur = null; clearTimeout(endT); const now = performance.now(); let n; while ((n = waitQ.shift())) if (now - n[1] < 8000) break; if (n && on && !document.hidden) speak(n[0]); else duck(0); };
-  u.onend = u.onerror = done; clearTimeout(endT); endT = setTimeout(done, 1300 + text.length * 95); duck(1); speechSynthesis.speak(u);
+function speak(text, o = {}) {
+  const v = !o.plain && voice && (speechSynthesis.getVoices().find(x => key(x) === key(voice)) || voice), u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v?.lang || 'en-US'; u.rate = .92; u.pitch = v && FINE.test(vid(v)) ? 1 : 1.06; u.volume = 1; cur = u;
+  const t0 = performance.now(); let at = -1, atT = t0, nb = 0;
+  u.onstart = () => { atT = performance.now(); }; u.onboundary = e => { if (typeof e.charIndex === 'number' && e.charIndex >= at) { at = e.charIndex; atT = performance.now(); nb++; } };
+  const done = why => { if (cur !== u) return; cur = null; clearTimeout(endT); const now = performance.now(), left = text.length - Math.max(0, at), cut = why !== 'time' && left > 14 && now - atT < left * 45, n = (o.cuts | 0) + (cut ? 1 : 0);
+    if (cut && n < 3 && on && !document.hidden) return speak(at > 0 ? text.slice(at) : text, { ...o, cuts: n, t0: o.t0 || t0, plain: o.plain || (at < 0 && now - t0 < 350) }); // stopped before the words were out: say the rest
+    o.rep?.((n ? 'Stopped early ' + n + (n > 1 ? ' times' : ' time') + (cut ? '' : ', then finished') : 'Finished') + ' \u00b7 ' + ((now - (o.t0 || t0)) / 1000).toFixed(1) + ' s' + (nb ? '' : ' \u00b7 no word marks') + (/error/.test(why) ? ' \u00b7 ' + why : ''));
+    if (why === 'time' && speechSynthesis.speaking) try { speechSynthesis.cancel(); } catch { /* no voice */ }
+    let q; while ((q = waitQ.shift())) if (now - q[1] < 15000) break; if (q && on && !document.hidden) speak(q[0]); else duck(0); };
+  u.onend = () => done('end'); u.onerror = e => done('error ' + (e?.error || ''));
+  const tick = () => { if (cur !== u) return; if ((speechSynthesis.speaking || speechSynthesis.pending) && performance.now() - t0 < 30000) return void (endT = setTimeout(tick, 400)); done('time'); }; // a tablet that never says it has finished
+  clearTimeout(endT); endT = setTimeout(tick, 1300 + text.length * 95); duck(1); speechSynthesis.speak(u);
 }
-export function say(text) {
+export function say(text, now) {
   if (!text || !on || !ac || !('speechSynthesis' in window) || document.hidden) return;
-  try { const now = performance.now(), mine = now - lastTap < 350, burst = now - lastSay < 320 && lastSent; lastSay = now; lastSent = / /.test(text);
-    if (cur && (!mine || burst)) { waitQ.push([text, now]); if (waitQ.length > 2) waitQ.shift(); return; }
-    waitQ = []; cur = null; clearTimeout(endT); if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); cutT = now; } const gap = 90 - (now - cutT); if (gap <= 0) return speak(text); const hold = cur = { text }; duck(1); setTimeout(() => { if (cur === hold) speak(text); }, gap); // a tablet can drop a line that starts in the same instant as the one before it is stopped
+  try { const t = performance.now();
+    if (cur && !now) { if (text === cur.text) return; const push = () => { if (waitQ[waitQ.length - 1]?.[0] !== text) waitQ.push([text, t]); if (waitQ.length > 3) waitQ.shift(); };
+      if (long(cur.text)) { if (long(text)) push(); return; } if (t - lastTap > 350) return push(); }
+    waitQ = []; cur = null; clearTimeout(endT); if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); cutT = t; } const gap = 90 - (t - cutT); if (gap <= 0) return speak(text); const hold = cur = { text }; duck(1); setTimeout(() => { if (cur === hold) speak(text); }, gap); // a tablet can drop a line that starts in the same instant as the one before it is stopped
   } catch { /* no voice on this device */ } }
