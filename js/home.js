@@ -48,7 +48,7 @@ export function house(spec) {
 
 // ---------- the pet that is hers ----------
 export const PETS = ['dog', 'cat', 'bun', 'uni', 'panda', 'fox', 'drag', 'duck', 'pig'], PETC = [null, '#f2bd86', '#a9795f', '#8a7d96', '#ffffff', '#ffc3d6', '#ffd98a', '#b9e8c4', '#aed8ff', '#d3c2ff'], PETHAT = ['none', 'bow', 'crown', 'party', 'rose', 'sun', 'cap'];
-const HEAD = { dog: [.84, .24], cat: [.84, .24], bun: [.76, .24], duck: [.8, .16], pig: [.84, .24], fox: [.84, .24], uni: [1.2, .24], panda: [.84, .24], drag: [.84, .24] };
+export const HEAD = { dog: [.84, .24], cat: [.84, .24], bun: [.76, .24], duck: [.8, .16], pig: [.84, .24], fox: [.84, .24], uni: [1.2, .24], panda: [.84, .24], drag: [.84, .24] };
 export function pet(spec) {
   const o = new THREE.Group(); o.add(ITEMS[spec.k].b(spec.c || undefined)); if (spec.h && spec.h !== 'none') { const k = new Kit({ ao: false }), [y, z] = HEAD[spec.k]; hatKit(k, spec.h); const h = k.build(); h.position.set(0, y - (spec.k === 'duck' ? .06 : .02), z); h.scale.setScalar(spec.k === 'duck' ? .66 : .8); o.add(h); } return o;
 }
