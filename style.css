@@ -160,3 +160,4 @@ img.stk.fly2{position:fixed;z-index:60;pointer-events:none}#bBook,#bCam{position
 .vrow{display:flex;align-items:center;gap:10px;min-height:52px;flex:none;padding:8px 16px;border-radius:18px;border:3px solid #f6d9e8;background:#fff;font:inherit;font-size:20px;color:var(--ink);text-align:left}
 .vrow b{flex:1;font-weight:600}.vrow span{font-size:15px;opacity:.6}.vrow em{font-style:normal;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:#ffe9a8;color:#8a5a00}
 .vrow.on{border-color:var(--pk2);background:#ffe6f1;box-shadow:0 3px 0 #f3b9d5}.vinfo{flex:none;min-height:30px;font-size:16px;text-align:center;color:var(--ink);background:#fff1b8;border-radius:12px;padding:5px 10px}.vinfo:empty{display:none}
+.vrow em.std{background:#d6f5e3;color:#1f7a4d}.vmus{border-style:dashed;min-height:46px}.vmus em{background:#d6f5e3;color:#1f7a4d}.vmus.off em{background:#eee;color:#777}
