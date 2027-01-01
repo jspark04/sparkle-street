@@ -141,6 +141,6 @@ export function more3(pl) {
   }
   // ---------- the story nook ----------
   { const [x, z] = NOOK, o = pl.put(nookModel(), x, z); pl.solid(x, z - .1, 2, 1); pl.solid(x - 1.25, z + .55); pl.solid(x + 1.25, z + .55);
-    pl.ent(o, [3, 2.4, 2], 1.1, () => { bounce(o, .04); play('pop'); word('story'); }, { reach: 3, at: () => [x, z + 2.1], act: () => [PICS3.nook(), 'story'], start: q => { q.o.rotation.y = PI; q.p.wave(1); }, tick: (dt, q, e, t) => { if (t > .5 && !e.did) { e.did = 1; T.onStory?.(); } if (t > .8) { e.did = 0; return false; } } });
+    pl.ent(o, [3, 2.4, 2], 1.1, () => { bounce(o, .04); play('pop'); word('story'); }, { reach: 3, at: () => [x, z + 2.1], act: () => [PICS3.nook(), 'story'], start: (q, e) => { q.o.rotation.y = PI; q.p.wave(1); e.did = 0; }, tick: (dt, q, e, t) => { if (t > .5 && !e.did) { e.did = 1; T.onStory?.(); } if (t > .8) { e.did = 0; return false; } } });
   }
 }
