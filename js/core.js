@@ -139,7 +139,7 @@ export const fanGeo = () => memo('fan', () => { // a scallop shell: a low dome w
 // tube along points with changing radius and round ends
 export function taper(points, rad, { seg = 20, sides = 12, flat = 1 } = {}) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-  const R = typeof rad === 'function' ? rad : t => lerp(rad[0], rad[1], t);
+  const R = typeof rad === 'function' ? rad : typeof rad === 'number' ? () => rad : t => lerp(rad[0], rad[1], t);
   const fr = curve.computeFrenetFrames(seg), pos = [], uv = [], idx = [];
   for (let i = 0; i <= seg; i++) {
     const t = i / seg, p = curve.getPointAt(t), endK = Math.sqrt(Math.max(0, 1 - (2 * Math.max(0, Math.abs(t - .5) - .5 + .12) / .24) ** 2));

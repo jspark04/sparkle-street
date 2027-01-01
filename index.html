@@ -15,7 +15,7 @@
 <canvas id="gl"></canvas>
 <div id="fly" hidden><i></i><i></i><i></i><i></i><img id="flyP" alt=""></div>
 <div id="vig"></div>
-<div id="town" class="layer" hidden><div class="tray2" id="tTricks" hidden><div class="row" id="tRow"></div></div><div class="tray2" id="tCare" hidden><div class="row" id="cRow"></div></div><div class="tray2" id="tSong" hidden><div class="row" id="gRow"></div></div>
+<div id="town" class="layer" hidden><div class="ver" hidden></div><div class="tray2" id="tTricks" hidden><div class="row" id="tRow"></div></div><div class="tray2" id="tCare" hidden><div class="row" id="cRow"></div></div><div class="tray2" id="tSong" hidden><div class="row" id="gRow"></div></div>
   <div class="tl"><button class="rb me" id="bMe" aria-label="me"></button><div class="pill" id="hearts"><i data-i="heart"></i><b>0</b></div><button class="rb pic" id="bHome" aria-label="fly home"></button><button class="rb" id="bMap" aria-label="map"><i data-i="map"></i></button><div class="more"><button class="rb" id="bBag" aria-label="bag" hidden><i data-i="bag"></i><b></b></button><button class="rb pic" id="bRide" aria-label="ride"></button><button class="rb pic" id="bCam" aria-label="photo"></button><button class="rb pic" id="bBook" aria-label="sticker book"></button><button class="rb pic" id="bMail" aria-label="a letter" hidden></button><button class="rb pic" id="bHunt" aria-label="treasure hunt" hidden></button><button class="rb pic" id="bWand" aria-label="magic" hidden></button></div></div>
   <div class="tr"><button class="rb" id="bNight" aria-label="day or night"><i data-i="moon"></i></button><button class="rb" id="bSeason" aria-label="season"><i data-i="s0"></i></button><button class="rb" id="bSound" aria-label="sound"><i data-i="sound"></i></button><button class="rb" id="bFull" data-native="1" aria-label="full screen"><i data-i="full"></i></button></div>
   <div class="stick" id="stick" aria-label="walk"><b></b></div>
@@ -62,7 +62,7 @@
 <div id="hand" hidden></div>
 <canvas id="fx"></canvas>
 <svg id="iris" hidden><path fill="#ff9cc2" fill-rule="evenodd"/></svg>
-<div id="title"><div class="logo" aria-label="Sparkle Street"><span>Sparkle</span><span>Street</span></div><button id="play" data-native="1" aria-label="play" hidden><i data-i="play"></i></button><div class="load"><b id="bar"></b></div><button id="upd" data-native="1" aria-label="update" hidden><i data-i="sync"></i><b></b></button></div>
+<div id="title"><div class="logo" aria-label="Sparkle Street"><span>Sparkle</span><span>Street</span></div><button id="play" data-native="1" aria-label="play" hidden><i data-i="play"></i></button><div class="load"><b id="bar"></b></div><div class="ver" hidden></div><button id="upd" data-native="1" aria-label="update" hidden><i data-i="sync"></i><b></b></button></div>
 <script>/* if an update swaps files while the game is still loading, load once more */(function(){var d=document.documentElement,k="ss-again";addEventListener("error",function(){setTimeout(function(){try{if(d.dataset.ready||sessionStorage[k])return;sessionStorage[k]=1;location.reload()}catch(e){}},400)},true);addEventListener("load",function(){setTimeout(function(){try{if(d.dataset.ready)sessionStorage.removeItem(k)}catch(e){}},30000)})})()</script>
 <script type="module" src="js/main.js"></script>
 </body>
