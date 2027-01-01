@@ -7,6 +7,7 @@ import { market } from './market.js';
 import { more } from './more.js';
 import { more3 } from './play3.js';
 import { more4 } from './play4.js';
+import { more5 } from './play5.js';
 import { more2 } from './more2.js';
 import { state, save } from './store.js';
 import { play, say, setMood, mood } from './audio.js';
@@ -102,7 +103,7 @@ function crop(kind, ripe, n = 4) { // what grows in one garden bed
 const sprout = () => { const k = new Kit({ aoH: .5 }); for (const [x, z] of [[-.4, -.36], [.42, -.34], [-.42, .4], [.4, .42]]) { k.add(ball(.16, 10), '#a87c5a', x, .0, z, { s: [1, .5, 1] }); k.add(cap(.02, .12, 5), GREEN, x, .12, z); for (const s of [-1, 1]) k.add(ball(.06, 6), '#9be0a0', x + s * .06, .22, z, { s: [1, .4, .7], rz: s * .6 }); } return k.build(); };
 
 export class Places {
-  constructor(town) { this.town = town; this.t = 0; this.cells = []; this.ticks = []; this.resets = []; this.park(); this.beach(); this.farm(); this.air(); market(this); more(this, sandY); more2(this); more3(this); more4(this); this.block(); this.reset(); }
+  constructor(town) { this.town = town; this.t = 0; this.cells = []; this.ticks = []; this.resets = []; this.park(); this.beach(); this.farm(); this.air(); market(this); more(this, sandY); more2(this); more3(this); more4(this); more5(this); this.block(); this.reset(); }
   update(dt) { this.t += dt; const me = this.town.people.me; if (me) for (const f of this.ticks) f(dt, me, this.t); }
   reset() { state.shells ||= 0; for (const f of this.resets) f(); }
   block() { for (const [x, z, w, d] of this.cells) this.town.block(x, z, w, d, 1); }

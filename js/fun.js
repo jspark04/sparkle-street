@@ -55,7 +55,16 @@ const BE = {
   lamp: (e, F) => ({ w: 'spin', reach: 1.4, at: [.8, .1], start() { play('spark'); }, tick(q, t) { const a = t * 2.7; put(q, e, Math.cos(a) * .72, 0, Math.sin(a) * .72, -a, 0); q.o.rotation.z = -.16; q.p.act = 'walk'; q.p.expr = 'joy'; return a < TAU; } }),
   sun: (e, F) => ({ w: 'nap', reach: 2, at: [.6, 1.5], tick(q, t, dt, s) { put(q, e, .55, .3, .9, 0, -PI / 2); q.p.act = 'lie'; q.p.expr = 'closed'; once(s, 'a', t > 2, () => word('zzz', 'z z z')); } }),
   pet: (e, F) => ({ w: 'pet', reach: 1.5, at: () => [e.o.position.x + .95, e.o.position.z + .25], start() { if (e.pet) { e.pet.path = []; e.pet.wait = 5; F.care = null; } },
-    tick(q, t, dt, s) { const M = e.pet, o = e.o.position, voice = () => play(e.it.t in { panda: 1, drag: 1 } ? 'bun' : e.it.t); turn(q, -.6, dt); q.o.position.y = -.3; q.p.low = 1; q.p.act = 'pet'; q.p.expr = 'joy'; if (M) { const c = rel(q, -.78, 0, .3), k = Math.min(1, dt * 5); M.path = []; M.wait = 1.5; o.x += (c[0] - o.x) * k; o.z += (c[2] - o.z) * k; } once(s, 'a', t > .5, () => { if (M) M.joy = 1.6; voice(); F.spark(o, .7, 7, ['heart'], 140); }); if (!M || !M.mine) return t < 3.2;
+    tick(q, t, dt, s) { const M = e.pet, o = e.o.position, voice = () => play(e.it.t in { panda: 1, drag: 1 } ? 'bun' : e.it.t); turn(q, -.6, dt); q.o.position.y = -.3; q.p.low = 1; q.p.act = 'pet'; q.p.expr = 'joy'; if (M && !s.tr) { const c = rel(q, -.78, 0, .3), k = Math.min(1, dt * 5); M.path = []; M.wait = 1.5; o.x += (c[0] - o.x) * k; o.z += (c[2] - o.z) * k; } once(s, 'a', t > .5, () => { if (M) M.joy = 1.6; voice(); F.spark(o, .7, 7, ['heart'], 140); }); if (!M || !M.mine) return t < 3.2;
+      if (!s.c && !s.tr && TRICKS.includes(F.care)) { s.tr = F.care; s.tt = 0; F.care = null; s.ry = e.o.rotation.y; s.k = 0; s.from = [o.x, o.z]; s.v = s.g = s.w = 0; if (s.tr === 'fetch') { s.m = F.prop('ball'); s.m.visible = true; s.to = null; for (const d of [4.2, 2.6]) { for (const a of [PI / 2, -PI / 2, PI * .75, -PI * .75, 2.2, -2.2, PI, 0]) { const ok = [1 / 3, 2 / 3, 1, 1.15].every(k => F.town.dry(o.x + Math.sin(a) * d * k, o.z + Math.cos(a) * d * k)); if (ok) { s.to = [o.x + Math.sin(a) * d, o.z + Math.cos(a) * d]; break; } } if (s.to) break; } s.to ||= [o.x, o.z + .8]; } } // a trick: sit, spin or fetch
+      if (s.tr) { const c = s.tr, u = s.tt += dt; let end = 2.5; q.o.position.y = 0; q.p.low = 0; q.p.act = u > end - .9 ? 'cheer' : 'idle';
+        if (c === 'sit') { e.o.rotation.x = -.46 * smooth(0, 1, clamp(u * 3, 0, 1)) * (1 - smooth(0, 1, clamp((u - 2) * 3, 0, 1))); once(s, 'v', u > .7, () => { voice(); F.spark(o, .8, 6, ['star'], 120); }); }
+        else if (c === 'spin') { end = 3; const k = clamp(u / 2.5, 0, 1), n = Math.min(3, Math.floor(k * 3 + .02)); e.o.rotation.y = s.ry + TAU * 3 * k; e.o.position.y = k < 1 ? Math.abs(Math.sin(u * 8)) * .14 : 0; if (n > s.k) { s.k = n; play('k' + n * 2); word(String(n), ['', 'one', 'two', 'three'][n]); } }
+        else { end = 4.2; const [hx, hz] = s.from, [tx, tz] = s.to, m = s.m, a = Math.atan2(tx - hx, tz - hz), p = q.o.position, out = smooth(0, 1, clamp((u - .35) / 1.5, 0, 1)), back = smooth(0, 1, clamp((u - 2.2) / 1.5, 0, 1)), k = out - back, run = (u > .35 && u < 1.85) || (u > 2.2 && u < 3.7); once(s, 'w', true, () => play('whoosh'));
+          o.x = lerp(hx, tx - Math.sin(a) * .5, k); o.z = lerp(hz, tz - Math.cos(a) * .5, k); e.o.rotation.y = a + PI * smooth(0, 1, clamp((u - 2.05) * 5, 0, 1)); e.o.position.y = run ? Math.abs(Math.sin(u * 13)) * .16 : 0;
+          if (u < .9) { const j = u / .9; m.position.set(lerp(p.x, tx, j), 1.1 * (1 - j) + .16 + Math.sin(j * PI) * 1.5, lerp(p.z, tz, j)); m.rotation.x = u * 9; } else if (u < 1.9) m.position.set(tx, .16 + Math.abs(Math.sin((u - .9) * 9)) * .3 * Math.max(0, 1.5 - u), tz); else { once(s, 'g', true, () => { voice(); play('pop'); }); const f = e.o.rotation.y; m.position.set(o.x + Math.sin(f) * .5, .34 + e.o.position.y, o.z + Math.cos(f) * .5); } }
+        if (u > end) { if (s.m) s.m.visible = false; s.m = null; s.tr = null; e.o.rotation.x = 0; e.o.rotation.y = s.ry; e.o.position.y = 0; M.joy = 1.8; voice(); play('heart'); F.spark(o, .8, 9, ['heart', 'star'], 150); F.town.onMore?.('trick'); F.reward('trick-' + c, q); F.tricks.add(c); if (F.tricks.size === 3 && !F.got.has('tricks3')) { F.got.add('tricks3'); const sc = F.town.screen(o, 1.2); giveHearts(3, sc.x, sc.y); say('Three tricks! What a clever pet!', true); } else say(c === 'sit' ? 'Good sit!' : c === 'spin' ? 'Three spins!' : 'Good fetch!', true); }
+        return true; }
       if (!s.c && F.care) { s.c = F.care; s.ct = 0; F.care = null; s.m = F.prop(s.c); s.m.visible = true; s.ry = e.o.rotation.y; s.h ||= clamp(new THREE.Box3().setFromObject(e.o).max.y - o.y, .5, 1.6); play(s.c === 'bath' ? 'splash' : 'pop'); } // feed, wash or brush: she picks from the row of buttons
       if (s.c) { const c = s.c, m = s.m, u = s.ct += dt, a = e.o.rotation.y, fx = Math.sin(a), fz = Math.cos(a);
         if (c === 'feed') { m.position.set(o.x + fx * .62, 0, o.z + fz * .62); m.scale.setScalar(Math.min(1, u * 5)); e.o.rotation.x = .26 * Math.max(0, Math.sin(u * 9)); every(s, 'e', u, .45, () => play('munch')); }
@@ -89,15 +98,16 @@ function round() {
 }
 const ballModel = () => { const k = new Kit({ ao: false }); for (let i = 0; i < 6; i++) k.add(new THREE.SphereGeometry(.38, 5, 12, i / 6 * TAU, TAU / 6 + .01), i % 2 ? '#ffffff' : rainbowC[i], 0, 0, 0, { m: 'gloss' }); return k.build(); };
 const TUNE = [0, 2, 4, 7, 4, 2, 0, 4, 2, 5, 7, 5, 4, 2, 4, 0];
+const TRICKS = ['sit', 'spin', 'fetch'];
 const PROP = {
-  feed: CARE.feed, bath: CARE.bath, brush: CARE.brush,
+  feed: CARE.feed, bath: CARE.bath, brush: CARE.brush, ball: CARE.fetch,
   treat() { const k = new Kit({ ao: false }); k.add(cone(.1, .28, .03, 14), '#e9b679', 0, .28, 0, { rx: PI }); k.add(ball(.13, 14), '#ffb1cf', 0, .34, 0, { m: 'gloss' }); k.add(ball(.1, 12), P.cream, 0, .5, 0, { m: 'gloss' }); k.add(ball(.04, 8), '#ff5f7f', 0, .61, 0, { m: 'gloss' }); return k.build(false); },
   letter() { const k = new Kit({ ao: false }); k.add(rbox(.4, .27, .04, .02), '#fff', 0, 0, 0); k.add(symGeo('heart', .08, .04, .01), P.rose, 0, 0, .02); return k.build(false); },
   castle() { const k = new Kit({ ao: false }), c = '#ffdca0'; k.add(cyl(.2, .25, .32, .03, 16), c); for (let i = 0; i < 4; i++) k.add(rbox(.1, .1, .1, .02), c, Math.sin(i * PI / 2) * .15, .36, Math.cos(i * PI / 2) * .15); k.add(cone(.13, .22, .04, 12), c, 0, .32, 0); k.add(cyl(.012, .012, .26, .004, 6), '#fff', 0, .5, 0); k.add(rbox(.14, .09, .02, .01), P.rose, .08, .71, 0); return k.build(false); },
 };
 
 export class Fun {
-  constructor(town) { this.town = town; this.fixedE = []; this.blocks = []; this.got = new Set(); this.rings = []; this.props = {}; this.t = 0; this.cur = this.out = this.fly = null; this.park(); }
+  constructor(town) { this.town = town; this.fixedE = []; this.blocks = []; this.got = new Set(); this.tricks = new Set(); this.rings = []; this.props = {}; this.t = 0; this.cur = this.out = this.fly = null; this.park(); }
   // what she can do with a thing she placed (or a fixed piece of the same kind)
   for(e) { const f = BE[e.it.t] || (e.d?.pet ? BE.pet : null); return f ? this.wrap(e, f(e, this), e.it.t) : undefined; }
   wrap(e, c, type, pic) {
