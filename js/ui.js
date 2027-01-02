@@ -42,12 +42,14 @@ let R, tS, tC; const thumbs = new Map();
 export function initThumbs(renderer, env) {
   R = renderer; tS = new THREE.Scene(); tS.environment = env; tS.environmentIntensity = .6; tS.add(new THREE.HemisphereLight('#fff6ff', '#ffd9c0', 1.2)); const d = new THREE.DirectionalLight('#fff0dc', 2.2); d.position.set(-3, 5, 6); tS.add(d); tC = new THREE.PerspectiveCamera(22, 1, .1, 200);
 }
+// Graphics programs are kept for good once they are made. Throwing one away with its last model, and building it again a minute later, stops the game for a moment.
+export const pin = () => { if (R) for (const p of R.info.programs) if (!p.kept) { p.kept = 1; p.usedTimes++; } };
 export function thumb(key, make, { ry = -.42, rx = .3, zoom = 1, look, up = 0 } = {}) {
   if (thumbs.has(key)) return thumbs.get(key);
   const o = make(), S = 176, w = new THREE.Group(); w.add(o); w.rotation.y = ry; tS.add(w); w.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(w), c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()), r = Math.max(z.x, z.y * Math.cos(rx) + z.z * Math.sin(rx)) * .54 / zoom; if (look) c.set(...look); c.y += z.y * up;
   const D = r / Math.tan(11 * Math.PI / 180) + z.z * .35; tC.position.set(c.x, c.y + Math.sin(rx) * D, c.z + Math.cos(rx) * D); tC.lookAt(c); tC.updateMatrixWorld();
-  const pr = R.getPixelRatio(), sz = R.getSize(new THREE.Vector2()), v = (S + .25) / pr; R.setViewport(0, 0, v, v); R.setScissor(0, 0, v, v); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(tS, tC);
+  const pr = R.getPixelRatio(), sz = R.getSize(new THREE.Vector2()), v = (S + .25) / pr; R.setViewport(0, 0, v, v); R.setScissor(0, 0, v, v); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(tS, tC); pin();
   const q = canvas(S); const g = q.getContext('2d'); g.shadowColor = 'rgba(120,60,130,.5)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.drawImage(R.domElement, 0, R.domElement.height - S, S, S, 0, 0, S, S); R.setScissorTest(false); R.setViewport(0, 0, sz.x, sz.y); tS.remove(w); o.userData.free?.();
   const u = q.toDataURL(); thumbs.set(key, u); return u;
 }

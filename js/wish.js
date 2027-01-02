@@ -14,6 +14,8 @@ const toyBall = () => K(k => { const C = [P.rose, '#fff', P.sky, '#fff', P.yello
 const TOY = { teddy: { w: 'teddy', make: teddy, s: 1, hy: -.5 }, duck: { w: 'duck', make: duck, s: 1, hy: -.42 }, hat: { w: 'hat', make: hat, s: 1, hy: -.2 } };
 const toyPic = k => thumb('w-' + k, TOY[k].make, { ry: -.35, rx: .25, zoom: .95 }), ballPic = () => thumb('w-ball', toyBall, { ry: -.3, rx: .2, zoom: .8 });
 
+export const wishPics = [...Object.keys(TOY).map(k => () => toyPic(k)), ballPic];
+
 export function wishes(pl) {
   const T = pl.town, me = () => T.people.me, V = new THREE.Vector3(), V2 = new THREE.Vector3(), live = [], keep = [];
   const ent = q => T.ents.find(e => e.q === q), name = q => state.folk[q.id]?.n || 'your friend', free = (x, z) => { const [i, j] = T.cell(x, z); return T.dry(x, z) && T.grid[j * 152 + i] !== 1; };
@@ -25,7 +27,7 @@ export function wishes(pl) {
 
   // --- a lost toy: it sparkles somewhere near by; she picks it up, carries it back and hands it over ---
   const lost = {
-    make(q) { const k = pick(Object.keys(TOY)), p = q.o.position; let at = null; for (let i = 0; i < 30 && !at; i++) { const a = rnd(0, TAU), r = rnd(9, 17), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (free(x, z) && free(x + .8, z) && free(x, z + .8) && T.route(p, [x, z], true)) at = [x, z]; } if (!at) return null;
+    make(q) { const k = pick(Object.keys(TOY)), p = q.o.position; let at = null; for (let i = 0; i < 90 && !at; i++) { const a = rnd(0, TAU), r = rnd(9, 17), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (free(x, z) && free(x + .8, z) && free(x, z + .8) && [1.6, 2.5, 3.4].every(d => free(x, z + d) && free(x - .9, z + d) && free(x + .9, z + d)) && T.route(p, [x, z], true)) at = [x, z]; } if (!at) return null;
       const o = TOY[k].make(); o.position.set(at[0], 0, at[1]); o.rotation.y = rnd(-.6, .6); T.scene.add(o); popIn(o); const A = { th: { w: TOY[k].w, src: toyPic(k), k, say: `I lost my ${TOY[k].w}! Can you find it?` }, kind: 'lost', o, at, has: 0, t: 0 };
       A.e = { t: 'fun', o, box: [1.5, 1.4, 1.5], cy: .4, tap: () => { play('pop'); word(TOY[k].w); }, use: { reach: 1.6, at: () => free(at[0] + .75, at[1] + .2) ? [at[0] + .75, at[1] + .2] : [at[0], at[1] + .8], act: () => [toyPic(k), 'get'], start: m => { const d = o.position; m.o.rotation.y = Math.atan2(d.x - m.o.position.x, d.z - m.o.position.z); A.pt = 0; },
         tick: (dt, m, e, t) => { const B = m.p; B.act = 'aim'; B.aim = { i: 1, f: -.75, a: 0 }; B.body.rotation.x = Math.min(.5, t * 2.2); if (t > .34 && !A.has) { A.has = 1; play('pop'); play('spark'); word(TOY[k].w); const s = T.screen(o.position, .3); sparkle(s.x, s.y, 12, ['star', 'spark'], 160); say('You found it! Take it back to ' + name(q) + '.'); T.ents = T.ents.filter(x => x !== A.e); ent(q).use = lost.give(q, A); } },
@@ -36,7 +38,7 @@ export function wishes(pl) {
         if (t < .9) { B.act = 'aim'; B.aim = { i: 1, f: -1.45 * clamp(t / .3), a: 0 }; F.act = 'net'; F.net = { f: -1.1 * clamp((t - .15) / .3) }; if (t > .35) { if (o.parent !== T.scene) { o.getWorldPosition(V); take(o, T.scene, V.x, V.y, V.z); A.from = V.clone(); A.has = 2; play('whoosh'); } const k = clamp((t - .35) / .45); hands(F, V); o.position.lerpVectors(A.from, V, k); o.position.y += Math.sin(k * PI) * .35 - .12 * k; o.rotation.y = q.o.rotation.y; } return; }
         if (!A.given) { thanks(q, A, `My ${A.th.w}! Thank you!`); B.cheer(2); F.act = 'net'; F.actT = undefined; } F.act = 'net'; F.net = { f: -1.25 + Math.sin(t * 9) * .12, bob: Math.abs(Math.sin(t * 9)) * .06 }; F.expr = 'joy'; hands(F, V); o.position.set(V.x, V.y - .12, V.z); if (t > 2.6) return false; },
       stop: m => { const B = m.p, at = [m.o.position.x, m.o.position.z]; q.script = 0; T.follow = true; if (q.bub) q.bub.visible = true; if (B.act === 'aim' || B.act === 'walk') B.act = 'idle'; if (A.given) { const o = A.o; q.o.attach(o); o.position.set(0, .5, .26); o.rotation.set(0, 0, 0); keep.push({ o, t: 9 }); A.o = null; q.p.act = 'idle'; T.endAsk(q.id); } else if (A.has === 2) A.has = 1; return at; } }),
-    tap(q, A) { if (A.has) { say('Take it back to ' + name(q) + '!'); return; } say(A.th.say); play('pop'); q.p.wave(1.5); const m = me().o.position; if (Math.hypot(A.at[0] - m.x, A.at[1] - m.z) > 7 && !glance.t) { glance.t = 2.4; glance.d = T.want.d; T.aim(A.at[0], A.at[1] - .5, 15); } const s = T.screen(A.o.position, .3); sparkle(s.x, s.y, 10, ['star', 'spark'], 150); },
+    tap(q, A) { if (A.has) { say('Take it back to ' + name(q) + '!'); return; } A.seen = 1; say(A.th.say + ' Follow the stars!'); play('pop'); q.p.wave(1.5); const m = me().o.position; if (Math.hypot(A.at[0] - m.x, A.at[1] - m.z) > 7 && !glance.t) { glance.t = 2.4; glance.d = T.want.d; T.aim(A.at[0], A.at[1] - .5, 15); } const s = T.screen(A.o.position, .3); sparkle(s.x, s.y, 10, ['star', 'spark'], 150); },
     tick(q, A, dt, t) { const o = A.o; if (!o) return; if (!A.has) { o.position.y = Math.abs(Math.sin(t * 2.2)) * .08; o.rotation.z = Math.sin(t * 2.2) * .06; if ((A.t -= dt) < 0) { A.t = 1.1; pl.fx(o.position, .5, 2, ['star', 'spark'], 70); } } else if (A.has === 1) { const B = me().p, arm = B.arms[1]; if (o.parent !== arm) { take(o, arm, .15, TOY[A.th.k].hy, .06, .8); if (B.handG) B.handG.visible = false; } } },
     end(q, A) { if (A.o) { A.o.parent?.remove(A.o); dispose(A.o); A.o = null; } T.ents = T.ents.filter(x => x !== A.e); const B = me()?.p; if (B?.handG) B.handG.visible = true; } };
 
@@ -65,7 +67,7 @@ export function wishes(pl) {
     tick() { }, end() { } };
   const KIND = { lost, ball: catchG, bug };
 
-  T.asks = { kinds: Object.keys(KIND),
+  T.asks = { kinds: Object.keys(KIND), goal() { const A = live.find(a => a.kind === 'lost' && a.o && a.seen); if (!A || A.q.script) return null; if (!A.has) return { key: 'toy' + A.q.id, k: 'star', x: A.at[0], z: A.at[1], sz: A.at[1] + .2, up: 1.1, pic: A.th.src }; const p = A.q.o.position; return { key: 'back' + A.q.id, k: 'heart', x: p.x, z: p.z, sz: p.z + 1.1, noArrow: 1, pic: T.facePic?.(A.q.id) || A.th.src, q: A.q }; },
     make(q, kind) { const A = KIND[kind].make(q); if (!A) return null; A.q = q; live.push(A); const e = ent(q); if (e && kind === 'ball') e.use = catchG.use(q, A); return A; },
     tap(a) { const A = a.w, q = T.people[a.id]; if (!A || !q) return; state.seen.ask = 1; KIND[A.kind].tap(q, A); },
     end(a) { const A = a?.w; if (!A) return; const i = live.indexOf(A); if (i >= 0) live.splice(i, 1); const e = ent(A.q); if (e) delete e.use; KIND[A.kind].end(A.q, A); } };
