@@ -138,7 +138,10 @@ function speak(text, o = {}) {
   clearTimeout(endT); endT = setTimeout(tick, 1300 + text.length * 95); duck(1); const go = () => { if (cur !== u) return; try { speechSynthesis.resume?.(); } catch { /* not paused */ } try { speechSynthesis.speak(u); } catch { done('error'); } };
   if (!solo() || ac.state !== 'running') return go(); own = 1; let went = 0; const once = () => { if (went++) return; setTimeout(() => { own = 0; }, 60); go(); }; ac.suspend().then(once, once); setTimeout(once, 160); // the band stops first, then the voice has the sound to itself
 }
+export const line = { text: '', t: -1e9 }; // the last thing that told her what to do, so that it can be said again
+const ASKS = /\?|\b(tap|pick|find|join|put|make|match|count|give|paint|mix|listen|start|choose|wait)\b/i;
 export function say(text, now) {
+  if (text && text.split(' ').length > 2 && ASKS.test(text)) { line.text = text; line.t = performance.now(); }
   if (!text || !on || !ac || !('speechSynthesis' in window) || document.hidden) return;
   try { const t = performance.now();
     if (cur && !now) { if (text === cur.text) return; const push = () => { if (long(text)) sentT = t; if (t - lastTap < 350) waitQ = long(text) ? [] : waitQ.filter(q => long(q[0])); if (waitQ[waitQ.length - 1]?.[0] !== text) waitQ.push([text, t]); if (waitQ.length > 3) waitQ.shift(); }; // after her own tap only the newest line waits: older ones are about a page she has left
