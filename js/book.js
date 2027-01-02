@@ -76,6 +76,9 @@ export function initLands(L, o) { LANDS = L; lcan = o.can; lAll = o.onAll; }
 const lgot = k => LANDS[k].list.filter(s => state.tstk?.[k]?.[s.k]).length;
 export const landAll = k => !!LANDS[k] && lgot(k) >= LANDS[k].list.length, landsAll = () => Object.keys(LANDS).every(k => state.tdone?.[k]);
 export function setLand(k) { land = k; if (!k) lq = []; bookUI(); }
+export function fillBook(kind) { // for the grown-up test menu: fill a sticker book up to its last sticker, and say which one is left
+  const L = kind === 'town' ? [[state.stickers ||= {}, STICKERS]] : kind === 'more' ? [[state.more ||= {}, MORE]] : Object.keys(LANDS).map(w => [(state.tstk ||= {})[w] ||= {}, LANDS[w].list]); let last = null;
+  for (const [S, list] of L) { const miss = list.filter(s => !S[s.k]); miss.forEach((s, i) => { if (i < miss.length - 1) S[s.k] = 1; else last = s.k; }); } save(); return last; }
 export function lstick(w, k) { const L = LANDS[w]; if (!L || !L.list.some(s => s.k === k)) return; const S = (state.tstk ||= {})[w] ||= {}; if (S[k]) return; S[k] = 1; lq.push([w, k]); save(); landNext(); }
 export function landNext() { // one at a time, while she is walking about there
   if (lbusy || !lcan()) return; if (!lq.length) { if (land && landAll(land) && !(state.tdone?.[land] >= LANDS[land].list.length)) lAll?.(land); return; } lbusy = true; const [w, k] = lq.shift(), s = LANDS[w].list.find(s => s.k === k), st = state, i = new Image(); i.className = 'stk fly2'; i.src = s.pic(); document.body.append(i);

@@ -344,9 +344,11 @@ export class Person {
     else if (this.act === 'pedal') { const s = this.speed > 1 ? Math.sin(t * 11) * .45 : 0; fwd = [-1.25, -1.25]; A = [-.18, .18]; L = [-.95 + s, -.95 - s]; tilt = .05; bob = 0; }
     else if (this.act === 'saddle') { fwd = [-1.1, -1.1]; A = [.25, -.25]; L = [-.3, -.3]; Lz = [-1.1, 1.1]; bob = 0; }
     else if (this.act === 'lie') { A = [-.2, .2]; bob = 0; tilt = 0; }
+    else if (this.act === 'net') { const n = this.net || {}, f = n.f ?? -1.2; fwd = [f, f]; A = [.5 + (n.a || 0), -.5 - (n.a || 0)]; tilt = 0; bob = n.bob || 0; } // both hands on a pole, swung from over her head
+    else if (this.act === 'aim') { const n = this.aim || {}, i = n.i | 0; fwd[i] = n.f ?? -1; A[i] = n.a ?? 0; tilt = .05; bob = 0; } // one hand reaches for a point: see the pet brush
     else if (this.act === 'pose') { A = [-.55, .55]; tilt = Math.sin(t * 1.4) * .06; ry = Math.sin(t * .8) * .06; }
     if (this.low) L = [-1.5, -1.5];
-    if (hold && !['cheer', 'whee', 'scoot', 'pedal', 'saddle', 'swing', 'grip'].includes(this.act)) { fwd[1] = fwd[1] * .2 - .85; if (this.act !== 'wave') A[1] = .12; }
+    if (hold && !['cheer', 'whee', 'scoot', 'pedal', 'saddle', 'swing', 'grip', 'net'].includes(this.act)) { fwd[1] = fwd[1] * .2 - .85; if (this.act !== 'wave') A[1] = .12; }
     const k = Math.min(1, dt * 14), go = (o, p, v) => { o.rotation[p] += (v - o.rotation[p]) * k; };
     go(la, 'z', A[0]); go(ra, 'z', A[1]); go(la, 'x', fwd[0]); go(ra, 'x', fwd[1]); go(ll, 'x', L[0]); go(rl, 'x', L[1]); go(ll, 'z', Lz[0]); go(rl, 'z', Lz[1]); go(this.head, 'z', tilt); go(b, 'y', ry); b.position.y += (bob - b.position.y) * k;
     if (this.handG) this.handG.rotation.x = -ra.rotation.x; 
